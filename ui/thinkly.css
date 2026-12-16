@@ -101,8 +101,8 @@ h1, h2, h3,
 }
 .view-tab { border-radius: 999px; padding: 7px 16px; color: #3d4560; }
 .view-tab:hover { background: #f4eddd; }
-.view-tab.active {
-  background: #1f2a52; color: #fffdf8;
+.view-tabs .view-tab.active {
+  background: #1f2a52 !important; color: #fffdf8 !important;
   box-shadow: 0 6px 14px -8px rgba(31, 42, 82, 0.7);
 }
 
@@ -111,7 +111,7 @@ h1, h2, h3,
   background: #fffdf8; border: 1px solid #e7dcc6;
 }
 .language-switch button { border-radius: 999px; }
-.language-switch button.active { background: #1f2a52; color: #fffdf8; }
+.language-switch button.active { background: #1f2a52 !important; color: #fffdf8 !important; }
 
 /* cards */
 .intake-panel, .proof-sheet, .lesson-sheet, .transfer-sheet, .cluster-sheet, .example-sheet,
