@@ -8,6 +8,8 @@
  * prefers-reduced-motion by rendering the final state immediately.
  */
 
+import { mathHtml } from "./math.js?v=4";
+
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const STR = {
@@ -96,6 +98,13 @@ const el = (tag, cls, text) => {
   return node;
 };
 
+// Typeset a math string with the vendored KaTeX. Plain text becomes a span.
+const mathEl = (cls, raw, tag = "span") => {
+  const node = el(tag, cls);
+  node.innerHTML = mathHtml(raw ?? "");
+  return node;
+};
+
 const NS = "http://www.w3.org/2000/svg";
 const svgEl = (tag, attrs = {}) => {
   const node = document.createElementNS(NS, tag);
@@ -147,7 +156,7 @@ function proofTable(spec, mount) {
   rows.forEach((row, i) => {
     const line = el("div", `proof-row ${row.status || ""}`);
     line.appendChild(el("span", "proof-idx", String(i + 1).padStart(2, "0")));
-    line.appendChild(el("code", "proof-math", row.line || "—"));
+    line.appendChild(mathEl("proof-math", row.line || "—"));
     line.appendChild(el("span", `pill ${row.status || ""}`, L(spec, `status_${row.status}`)));
     line.style.opacity = reduced() ? 1 : 0;
     table.appendChild(line);
@@ -173,8 +182,9 @@ function signLine(spec, mount) {
   const stage = el("div", "gv-stage sign-stage");
 
   const box = el("div", "sign-eqbox");
-  box.appendChild(el("code", "sign-eq", prev));
-  const chip = el("code", "sign-chip", "the term");
+  box.appendChild(mathEl("sign-eq", prev));
+  const chip = el("span", "sign-chip");
+  chip.innerHTML = mathHtml(spec.props.term || "-x");
   box.appendChild(chip);
   stage.appendChild(box);
 
@@ -186,7 +196,7 @@ function signLine(spec, mount) {
 
   return timeline([
     [300, () => {
-      chip.textContent = spec.props.term || "-x";
+      chip.innerHTML = mathHtml(spec.props.term || "-x");
       chip.classList.add("armed");
       note.textContent = L(spec, "signCross");
     }],
@@ -197,13 +207,13 @@ function signLine(spec, mount) {
       ], { duration: 1000, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
     }],
     [1950, () => {
-      chip.textContent = spec.props.term ? spec.props.term.replace("-", "+") : "+x";
+      chip.innerHTML = mathHtml(spec.props.term ? spec.props.term.replace("-", "+") : "+x");
       chip.classList.add("flipped");
       note.textContent = L(spec, "signFlip");
     }],
     [2900, () => {
       note.textContent = L(spec, "signWrong");
-      wrong.textContent = "✗  " + curr;
+      wrong.innerHTML = `<span class="gv-mark" aria-hidden="true">✗</span> ${mathHtml(curr)}`;
       anim(wrong, [{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: "forwards" });
     }],
     [3900, () => {
@@ -227,18 +237,18 @@ function algebraTiles(spec, mount) {
   const expected = spec.props.expectedExpr || "3x + 6";
   const got = spec.props.got || "3x + 2";
 
-  const outside = el("div", "tile outside", factor);
+  const outside = mathEl("tile outside", factor, "div");
   const bracket = el("div", "tile-group");
   const inside = inner.map((term) => {
-    const tile = el("div", "tile", term);
+    const tile = mathEl("tile", term, "div");
     bracket.appendChild(tile);
     return tile;
   });
 
   const arrow = el("div", "tile-arrow", "×");
   const result = el("div", "tile-group result");
-  const r1 = el("div", "tile filled", expected.split("+")[0].trim());
-  const r2 = el("div", "tile missed", (got.split("+")[1] || "").trim() || "?");
+  const r1 = mathEl("tile filled", expected.split("+")[0].trim(), "div");
+  const r2 = mathEl("tile missed", (got.split("+")[1] || "").trim() || "?", "div");
 
   result.append(r1, r2);
   stage.append(outside, bracket, arrow, result);
@@ -256,7 +266,7 @@ function algebraTiles(spec, mount) {
       note.textContent = L(spec, "tileSecond");
       r2.classList.remove("missed");
       r2.classList.add("filled");
-      r2.textContent = (expected.split("+")[1] || expected).trim();
+      r2.innerHTML = mathHtml((expected.split("+")[1] || expected).trim());
       anim(r2, [{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }],
         { duration: 600, fill: "forwards" });
     }],
@@ -334,12 +344,12 @@ function powerStack(spec, mount) {
   const product = Number(spec.props.product ?? e1 * e2);
 
   const row = el("div", "power-row");
-  const baseNode = el("code", "power-base", base);
+  const baseNode = mathEl("power-base", base);
   const c1 = el("code", "power-chip", String(e1));
   const op = el("code", "power-op", "·");
   const c2 = el("code", "power-chip", String(e2));
   row.append(baseNode, c1, op, c2);
-  const out = el("code", "power-out", `${base}^?`);
+  const out = mathEl("power-out", `${base}^?`);
   const note = el("div", "gv-note", "");
   stage.append(row, out, note);
   mount.appendChild(stage);
@@ -351,12 +361,12 @@ function powerStack(spec, mount) {
       note.textContent = L(spec, "powerMult");
     }],
     [1500, () => {
-      out.textContent = `${base}^${sum}`;
+      out.innerHTML = mathHtml(`${base}^${sum}`);
       out.classList.add("good");
       note.textContent = L(spec, "powerAdd", e1, e2, sum);
     }],
     [3000, () => {
-      out.textContent = `${base}^${product}`;
+      out.innerHTML = mathHtml(`${base}^${product}`);
       out.classList.remove("good");
       out.classList.add("bad");
       note.textContent = L(spec, "powerWrong", e1, e2, product);
@@ -370,8 +380,8 @@ function balanceModel(spec, mount) {
   mount.appendChild(el("div", "gv-caption", spec.caption));
   const stage = el("div", "gv-stage balance-stage");
   const beam = el("div", "beam");
-  const left = el("div", "pan", spec.props.left || "22");
-  const right = el("div", "pan", spec.props.right || "17");
+  const left = mathEl("pan", spec.props.left || "22", "div");
+  const right = mathEl("pan", spec.props.right || "17", "div");
   beam.append(left, el("div", "fulcrum", "▲"), right);
   const note = el("div", "gv-note", L(spec, "balanceStart"));
   stage.append(beam, note);
@@ -456,7 +466,7 @@ export function renderVisual(spec, mount) {
   } catch (err) {
     mount.innerHTML = "";
     mount.appendChild(el("div", "gv-caption", L(spec, "fallback")));
-    mount.appendChild(el("code", "proof-math", (spec.props && spec.props.previous) || "—"));
+    mount.appendChild(mathEl("proof-math", (spec.props && spec.props.previous) || "—"));
     console.warn("visual fallback", err);
     return () => {};
   }

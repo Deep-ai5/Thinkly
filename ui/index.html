@@ -6,15 +6,17 @@
   <title>Cognify | Find the first broken equation line</title>
   <meta name="description" content="A Class 10 mathematics tutor that proves the first broken step, teaches the misconception visually, remembers the learner, and checks transfer." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23b8ef65'/%3E%3C/svg%3E" />
+  <!-- KaTeX math typesetting: vendored CSS, fonts and script, served locally. -->
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
   <!-- Astryx design system: vendored CSS and theme tokens, served locally. -->
   <link rel="stylesheet" href="./vendor/astryx/fonts.css" />
   <link rel="stylesheet" href="./vendor/astryx/reset.css" />
   <link rel="stylesheet" href="./vendor/astryx/astryx.css" />
   <link rel="stylesheet" href="./vendor/astryx/theme.css" />
   <!-- Cognify theme layer: brand overrides + aliases onto Astryx tokens. -->
-  <link rel="stylesheet" href="./tokens.css?v=3" />
-  <link rel="stylesheet" href="./base.css?v=3" />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./tokens.css?v=4" />
+  <link rel="stylesheet" href="./base.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <a class="skip-link" href="#workspace" data-i18n="skipLink">Skip to workspace</a>
@@ -95,6 +97,7 @@
               </div>
               <textarea id="lines" name="lines" rows="8" spellcheck="false" placeholder="x^2 - x = 6&#10;x^2 = 6 - x&#10;x^2 + x - 6 = 0" required aria-describedby="steps-help"></textarea>
               <p id="steps-help" class="field-help" data-i18n="stepsHelp">Use ^ for powers and * for multiplication. Implicit multiplication also works.</p>
+              <div id="math-preview" class="math-preview hidden" aria-hidden="true"></div>
 
               <div class="photo-intake">
                 <label class="photo-picker" for="photo">
@@ -264,6 +267,7 @@
   </dialog>
 
   <div id="toasts" class="toasts" aria-live="polite" aria-atomic="true"></div>
-  <script type="module" src="./app.js?v=3"></script>
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </body>
 </html>

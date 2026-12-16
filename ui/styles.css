@@ -961,6 +961,52 @@ input:focus, textarea:focus, select:focus {
   50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 9px color-mix(in oklab, var(--color-success) 5%, transparent), 0 14px 34px -10px color-mix(in oklab, var(--color-success) 80%, transparent); }
 }
 
+/* ================================================================== math typesetting (KaTeX, local) */
+
+.katex { color: inherit; }
+.proof-math { font-family: inherit; font-size: var(--text-lg); line-height: 1.5; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.proof-math::-webkit-scrollbar { display: none; }
+.proof-math .katex { font-size: 1.06em; }
+.proof-sol { font-family: inherit; font-size: var(--text-xs); }
+.proof-sol .katex { font-size: 1.15em; }
+.witness-math { display: inline-block; font-size: var(--text-lg); line-height: 1.4; }
+.witness-math .katex { font-size: 1.2em; }
+.transfer-title { font-family: inherit; }
+.transfer-title .katex { font-size: 1.28em; }
+.transfer-answer .katex { font-size: 1.1em; }
+.example-problem { font-family: inherit; font-size: var(--text-md); }
+.example-problem .katex { font-size: 1.05em; }
+.gv-wrong { display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+.gv-wrong .katex { font-size: 1.05em; }
+.gv-mark { color: var(--color-danger); font-weight: 500; }
+.sign-eq { font-family: inherit; font-size: 1.5rem; }
+.sign-eq .katex { font-size: 1.12em; }
+.sign-chip { font-family: inherit; }
+.sign-chip .katex { font-size: 1em; }
+.tile { font-family: inherit; }
+.tile .katex { font-size: 1em; }
+.power-base { font-family: inherit; }
+.power-base .katex { font-size: 1em; }
+.power-out { font-family: inherit; }
+.power-out .katex { font-size: 0.92em; }
+.pan { font-family: inherit; }
+.pan .katex { font-size: 1em; }
+
+.math-preview {
+  display: flex; flex-direction: column; gap: 2px; margin-top: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-rule); border-radius: var(--radius-inner);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-background-body) 94%, black 6%), var(--color-background-body));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+  max-height: 148px; overflow-y: auto;
+}
+.math-preview.hidden { display: none; }
+.math-preview-label { font-size: var(--text-xs); color: var(--color-muted); margin-bottom: 2px; }
+.math-preview-line { display: flex; align-items: baseline; gap: var(--space-xs); padding: 2px 0; min-width: 0; }
+.math-preview-idx { font-family: var(--font-math); font-size: 11px; color: var(--color-muted); min-width: 14px; flex-shrink: 0; }
+.math-preview-line .math { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.math-preview-line .katex { font-size: 1.02em; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

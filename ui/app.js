@@ -18,7 +18,8 @@
  *   POST   /api/reset
  */
 
-import { renderVisual } from "./components.js?v=3";
+import { renderVisual } from "./components.js?v=4";
+import { mathHtml } from "./math.js?v=4";
 
 const API = ""; // callers below pass the full "/api/..." path
 const STATE_LS = "cognify_ui";
@@ -257,6 +258,23 @@ function syncCheckLabel() {
   const typed = $("#lines").value.split("\n").map((l) => l.trim()).filter(Boolean).join("|");
   const changed = !!state.sessionId && state.problem === problem && state.lastSubmitted.join("|") !== typed;
   label.textContent = changed ? tx("Submit attempt", "नया प्रयास भेजें") : t("checkLabel");
+  renderMathPreview();
+}
+
+// Typeset the student's own working as they type, so x^2 reads as x².
+function renderMathPreview() {
+  const mount = $("#math-preview");
+  const input = $("#lines");
+  if (!mount || !input) return;
+  const lines = input.value.split("\n").map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) {
+    mount.innerHTML = "";
+    mount.classList.add("hidden");
+    return;
+  }
+  mount.classList.remove("hidden");
+  mount.innerHTML = `<span class="math-preview-label">${escapeHtml(tx("Your working, typeset", "आपका काम, सुव्यवस्थित"))}</span>`
+    + lines.map((line, i) => `<span class="math-preview-line"><span class="math-preview-idx">${i + 1}</span><span class="math">${mathHtml(line)}</span></span>`).join("");
 }
 
 function applyI18n() {
@@ -342,6 +360,7 @@ function applyPreset(id) {
   if (!preset) return;
   $("#problem").value = preset.problem;
   $("#lines").value = preset.lines.join("\n");
+  renderMathPreview();
   state.sessionId = null;
   state.lastSubmitted = [];
   state.transferId = null;
@@ -368,9 +387,9 @@ function statusPill(status) {
   return `<span class="pill ${cls}">${escapeHtml(word ? tx(word[0], word[1]) : status)}</span>`;
 }
 
-function solutionCell(line) {
-  if (line.solutions && line.solutions.length) return line.solutions.join(", ");
-  if (line.solutions_hidden) return tx("withheld", "रोका गया");
+function solutionCellHtml(line) {
+  if (line.solutions && line.solutions.length) return mathHtml(`x = ${line.solutions.join(", ")}`);
+  if (line.solutions_hidden) return escapeHtml(tx("withheld", "रोका गया"));
   return "-";
 }
 
@@ -404,8 +423,8 @@ function renderProof(verdict) {
     row.className = `proof-row ${line.status}${index === verdict.break_index ? " breaking" : ""}`;
     row.innerHTML = `
       <span class="proof-idx">${String(index + 1).padStart(2, "0")}</span>
-      <code class="proof-math">${escapeHtml(line.raw)}</code>
-      <span class="proof-sol">${escapeHtml(solutionCell(line))}</span>
+      <span class="proof-math">${mathHtml(line.raw)}</span>
+      <span class="proof-sol">${solutionCellHtml(line)}</span>
       ${statusPill(line.status)}
     `;
     rows.appendChild(row);
@@ -454,7 +473,7 @@ function renderWitness(verdict) {
     : tx(`Proof by substitution at x = ${w.at}`, `x = ${w.at} पर प्रतिस्थापन से प्रमाण`);
   const side = (value) => (withheld
     ? ""
-    : `<code>${escapeHtml(value ? value.lhs : "")} = ${escapeHtml(value ? value.rhs : "")}</code>`);
+    : `<span class="witness-math">${mathHtml(`${value ? value.lhs : ""} = ${value ? value.rhs : ""}`)}</span>`);
   const hiddenNote = withheld
     ? `${tx("the value is part of the answer, so it stays hidden", "वह मान उत्तर का हिस्सा है, इसलिए छिपा है")} | `
     : "";
@@ -688,7 +707,7 @@ function renderTransfer(question) {
   const mount = $("#transfer");
   mount.innerHTML = `
     <div class="transfer-head">
-      <span class="transfer-title">${escapeHtml(question.problem)}</span>
+      <span class="transfer-title">${mathHtml(question.problem)}</span>
       <span class="pill">${tx("same misconception", "वही गलत-धारणा")}</span>
     </div>
     <p class="transfer-body">${escapeHtml(question.body || "")}</p>
@@ -730,7 +749,7 @@ function renderTransfer(question) {
       receipt.innerHTML = `
         <strong>${result.correct ? tx("Transferred", "स्थानांतरित हुआ") : tx("Not yet", "अभी नहीं")}</strong>
         <p>${escapeHtml((result.feedback || {}).message || (result.correct ? tx("The principle travels to a new problem.", "यह सिद्धांत नए प्रश्न पर भी लागू होता है।") : tx("Repair the step and try again.", "चरण सुधारकर फिर प्रयास कीजिए।")))}</p>
-        ${result.correct && answerText ? `<p class="transfer-answer">${tx("Verified:", "सत्यापित:")} ${escapeHtml(answerText)}</p>` : ""}
+        ${result.correct && answerText ? `<p class="transfer-answer">${tx("Verified:", "सत्यापित:")} <span class="math">${mathHtml(answerText)}</span></p>` : ""}
         ${mastery ? `<p class="muted-copy">${tx("Mastery now:", "अब महारत:")} ${escapeHtml(masteryWord)}${lr.event_resolved ? tx(" · misconception marked resolved", " · गलत-धारणा हल के रूप में दर्ज") : ""}</p>` : ""}`;
       if (result.correct) { state.transferAnswer = answerText; renderLoops("transfer"); toast(tx("Transfer verified — mastery updated", "स्थानांतरण सत्यापित — महारत अपडेट हुई"), "good"); }
       else toast(tx("Try again — the answer is still withheld.", "फिर प्रयास कीजिए — उत्तर अब भी रोका गया है।"), "warn");
@@ -942,7 +961,7 @@ function showExamples(cluster) {
     const row = document.createElement("div");
     row.className = "example";
     row.innerHTML = `
-      <code class="example-problem">${escapeHtml(example.problem || "-")}</code>
+      <span class="example-problem">${mathHtml(example.problem || "-")}</span>
       <span class="muted-copy">${tx("break line", "टूटी पंक्ति")} ${example.break_line ?? "?"} | ${example.attempts} ${tx("attempts", "प्रयास")} | ${tx("confidence", "विश्वास")} ${example.confidence}</span>`;
     mount.appendChild(row);
   });
@@ -1105,6 +1124,7 @@ function boot() {
 
   $("#problem").value = PRESETS.sign.problem;
   $("#lines").value = PRESETS.sign.lines.join("\n");
+  renderMathPreview();
   check();
 }
 
