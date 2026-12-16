@@ -12,6 +12,7 @@ class StartSession(BaseModel):
     student_id: str = Field(default="s-demo", min_length=1, max_length=64)
     problem: str = Field(min_length=1, max_length=600)
     lang: Lang = "en"
+    klass: str = Field(default="10-B", min_length=1, max_length=32)
 
 
 class AnalyzeRequest(BaseModel):
@@ -20,6 +21,7 @@ class AnalyzeRequest(BaseModel):
     problem: str = Field(min_length=1, max_length=600)
     lines: list[str] = Field(default_factory=list, max_length=40)
     lang: Lang = "en"
+    klass: str = Field(default="10-B", min_length=1, max_length=32)
 
 
 class AttemptRequest(BaseModel):
@@ -49,6 +51,33 @@ class TransferCheckRequest(BaseModel):
     transfer_id: str
     response: str | list[str]
     lang: Lang = "en"
+
+
+class LlmConfigRequest(BaseModel):
+    enabled: bool | None = None
+    llm_enabled: bool | None = None
+
+
+class ChatRequest(BaseModel):
+    session_id: str
+    message: str = Field(min_length=1, max_length=600)
+    lang: Lang = "en"
+
+
+class AnimateRequest(BaseModel):
+    prompt: str = ""
+    doubt_text: str = ""
+    session_id: str | None = None
+    lang: Lang = "en"
+
+
+class InterventionRequest(BaseModel):
+    klass: str = Field(default="10-B", min_length=1, max_length=32)
+    code: str = Field(min_length=1, max_length=64)
+    problem: str = Field(default="", max_length=600)
+    priority: int | bool = 1
+    active: bool = True
+    assign_practice: bool = True
 
 
 class LineResult(BaseModel):

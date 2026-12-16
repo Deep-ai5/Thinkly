@@ -71,14 +71,74 @@ LADDER: dict[str, dict[str, list[str]]] = {
     },
     "UNIT_SLIP": {
         "en": [
-            "Which unit did the question give, and which unit is your answer in?",
-            "1 m/s equals 3.6 km/h. Convert before you finish.",
-            "Different numbers: 36 km/h = 10 m/s.",
+            "Look at line {n} and compare units with {p}: did the question give km/h, g, or mA while the formula expects SI units (m/s, kg, A)?",
+            "Convert to SI before computing: divide km/h by 3.6 (or multiply by 5/18) for m/s, divide g by 1000 for kg, and divide mA by 1000 for A.",
+            "Different numbers: 36 km/h = 10 m/s, 500 g = 0.5 kg, and 250 mA = 0.25 A. Convert first, then recompute line {n}.",
         ],
         "hi": [
-            "प्रश्न में इकाई कौन-सी दी थी और आपका उत्तर किस इकाई में है?",
-            "1 मी/से = 3.6 किमी/घंटा। अंत में इकाई बदलना न भूलिए।",
-            "दूसरी संख्याओं के साथ: 36 किमी/घंटा = 10 मी/से।",
+            "पंक्ति {n} और {p} की इकाइयाँ मिलाइए: क्या प्रश्न में किमी/घंटा (km/h), ग्राम (g), या mA दिया है जबकि सूत्र SI इकाई (मी/से, किग्रा, A) माँगता है?",
+            "गणना से पहले SI में बदलिए: km/h से m/s के लिए 3.6 से भाग (या 5/18 से गुणा), g से kg के लिए 1000 से भाग, और mA से A के लिए 1000 से भाग कीजिए।",
+            "दूसरी संख्याओं के साथ: 36 km/h = 10 m/s, 500 g = 0.5 kg, और 250 mA = 0.25 A। पहले इकाई बदलकर पंक्ति {n} दोबारा कीजिए।",
+        ],
+    },
+    "SIGN_BRACKET": {
+        "en": [
+            "Look at the minus sign right before the bracket in {p}. Did line {n} flip every term's sign inside the bracket?",
+            "A negative sign outside a bracket multiplies every term inside by -1, so -(a - b) becomes -a + b, not -a - b.",
+            "Different numbers: 10 - (y - 4) becomes 10 - y + 4, never 10 - y - 4. Now rewrite line {n}.",
+        ],
+        "hi": [
+            "{p} में ब्रैकेट के ठीक पहले लगे ऋण (-) चिह्न को देखिए। क्या पंक्ति {n} में ब्रैकेट के अंदर के हर पद का चिह्न बदला?",
+            "ब्रैकेट के बाहर का ऋण चिह्न अंदर के हर पद को -1 से गुणा करता है, इसलिए -(a - b) = -a + b होता है, -a - b नहीं।",
+            "दूसरी संख्याओं के साथ: 10 - (y - 4) = 10 - y + 4 होता है, 10 - y - 4 नहीं। अब पंक्ति {n} दोबारा लिखिए।",
+        ],
+    },
+    "LIKE_TERMS": {
+        "en": [
+            "Check the terms you combined on line {n} from {p}. Do they actually share the exact same power of the variable?",
+            "Only like terms can be combined (for example 3x + 2x = 5x). A variable term and a plain constant cannot merge together.",
+            "Different numbers: 4y + 3 stays 4y + 3, never 7y; keep variable terms and constants separate when rewriting line {n}.",
+        ],
+        "hi": [
+            "{p} से पंक्ति {n} में आपने जिन पदों को जोड़ा है उन्हें जाँचिए। क्या उनमें चर की घात बिल्कुल समान है?",
+            "केवल समान पद ही जुड़ सकते हैं (जैसे 3x + 2x = 5x)। चर वाले पद और अचर संख्या को आपस में नहीं जोड़ा जा सकता।",
+            "दूसरी संख्याओं के साथ: 4y + 3 वही रहता है, 7y नहीं बनता; पंक्ति {n} में चर और अचर पदों को अलग रखिए।",
+        ],
+    },
+    "FACTORIZATION": {
+        "en": [
+            "Multiply the factors you wrote on line {n} back out and compare with {p}. Do the middle term and constant sign both match?",
+            "To factor x^2 + bx + c as (x + p)(x + q), the pair (p, q) must add to b and multiply to c with exact signs.",
+            "Different numbers: x^2 - 5x + 6 = (x - 2)(x - 3) because (-2) + (-3) = -5 and (-2)*(-3) = +6. Re-check line {n}.",
+        ],
+        "hi": [
+            "पंक्ति {n} के गुणनखंडों को वापस गुणा करके {p} से मिलाइए। क्या बीच वाला पद और अचर का चिह्न दोनों मेल खाते हैं?",
+            "x^2 + bx + c = (x + p)(x + q) के लिए सही चिह्नों के साथ p + q = b और p * q = c होना चाहिए।",
+            "दूसरी संख्याओं के साथ: x^2 - 5x + 6 = (x - 2)(x - 3), क्योंकि (-2)+(-3) = -5 और (-2)*(-3) = +6। अब पंक्ति {n} फिर जाँचिए।",
+        ],
+    },
+    "QUAD_FORMULA_SIGN": {
+        "en": [
+            "Look at line {n} against {p}: check the signs of -b and b^2 - 4ac when substituting into the quadratic formula.",
+            "If b is negative, -b turns positive (-(-b) = +b), and (-b)^2 is always positive. Also check whether 4ac is subtracted properly.",
+            "Different numbers: for x^2 - 3x - 4 = 0, a = 1, b = -3, c = -4, so -b = +3 and b^2 - 4ac = 9 - (-16) = 25. Recompute line {n}.",
+        ],
+        "hi": [
+            "{p} की तुलना में पंक्ति {n} देखिए: द्विघात सूत्र में मान रखते समय -b और b^2 - 4ac के चिह्नों की जाँच कीजिए।",
+            "यदि b ऋणात्मक है, तो -b धनात्मक (-(-b) = +b) हो जाता है और (-b)^2 सदा धनात्मक होता है। साथ ही 4ac के घटाव का चिह्न जाँचिए।",
+            "दूसरी संख्याओं के साथ: x^2 - 3x - 4 = 0 में a = 1, b = -3, c = -4, इसलिए -b = +3 और b^2 - 4ac = 9 - (-16) = 25। पंक्ति {n} फिर निकालिए।",
+        ],
+    },
+    "ONE_SIDED_OP": {
+        "en": [
+            "Compare both sides of '=' in line {n} with {p}. Did you apply the operation to both sides or only one side?",
+            "An equation stays true like a balance scale only when the same addition, subtraction, multiplication, or division hits both sides.",
+            "Different numbers: from 3y + 4 = 19, subtracting 4 from both sides gives 3y = 15 (not 3y = 19). Rebalance line {n}.",
+        ],
+        "hi": [
+            "पंक्ति {n} और {p} में '=' के दोनों पक्षों की तुलना कीजिए। क्या आपने संक्रिया दोनों ओर की या केवल एक तरफ?",
+            "समीकरण तराजू की तरह तभी संतुलित रहता है जब जोड़, घटाव, गुणा या भाग दोनों पक्षों पर समान रूप से किया जाए।",
+            "दूसरी संख्याओं के साथ: 3y + 4 = 19 में दोनों पक्षों से 4 घटाने पर 3y = 15 मिलता है (19 नहीं)। पंक्ति {n} को दोनों तरफ संतुलित कीजिए।",
         ],
     },
     "UNCLASSIFIED": {

@@ -14,7 +14,8 @@ import sqlite3
 import time
 from typing import Any, Iterable
 
-from .config import DB_PATH
+from .config import DB_PATH, DEMO_CLASS
+from .mathcore.classify import CODE_INFO
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS students (
@@ -53,6 +54,7 @@ CREATE TABLE IF NOT EXISTS events (
     attempts    INTEGER NOT NULL DEFAULT 0,
     solved      INTEGER NOT NULL DEFAULT 0,
     confidence  REAL NOT NULL DEFAULT 0,
+    is_seeded   INTEGER NOT NULL DEFAULT 0,
     created_at  REAL NOT NULL
 );
 
@@ -109,6 +111,19 @@ CREATE TABLE IF NOT EXISTS mastery (
     updated_at          REAL NOT NULL,
     PRIMARY KEY(student_id, code)
 );
+
+CREATE TABLE IF NOT EXISTS interventions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    klass       TEXT NOT NULL,
+    code        TEXT NOT NULL,
+    problem     TEXT NOT NULL DEFAULT '',
+    answer      TEXT NOT NULL DEFAULT '[]',
+    priority    INTEGER NOT NULL DEFAULT 1,
+    active      INTEGER NOT NULL DEFAULT 1,
+    created_at  REAL NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_interventions_klass ON interventions(klass, active);
 """
 
 
@@ -123,6 +138,10 @@ def connect() -> sqlite3.Connection:
 def init_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        try:
+            conn.execute("ALTER TABLE events ADD COLUMN is_seeded INTEGER NOT NULL DEFAULT 0")
+        except sqlite3.OperationalError:
+            pass
         conn.execute(
             "INSERT OR IGNORE INTO prefs(student_id, lang, hint_style, updated_at) VALUES (?,?,?,?)",
             ("s-demo", "en", "short", time.time()),
@@ -141,6 +160,12 @@ def ensure_student(student_id: str, label: str, klass: str = "10-B") -> None:
             "INSERT OR IGNORE INTO students(id, label, klass, created_at) VALUES (?,?,?,?)",
             (student_id, label, klass, _now()),
         )
+
+
+def get_student_class(student_id: str) -> str:
+    with connect() as conn:
+        row = conn.execute("SELECT klass FROM students WHERE id=?", (student_id,)).fetchone()
+    return str(row["klass"]) if row and row["klass"] else DEMO_CLASS
 
 
 def get_prefs(student_id: str) -> dict[str, Any]:
@@ -173,7 +198,7 @@ def create_session(session_id: str, student_id: str, problem: str) -> dict[str, 
             "INSERT INTO sessions(id, student_id, problem, created_at, updated_at) VALUES (?,?,?,?,?)",
             (session_id, student_id, problem, now, now),
         )
-    return get_session(session_id)
+    return get_session(session_id)  # type: ignore[return-value]
 
 
 def get_session(session_id: str) -> dict[str, Any] | None:
@@ -219,12 +244,13 @@ def add_event(
     attempts: int,
     solved: bool,
     confidence: float,
+    is_seeded: bool = False,
 ) -> None:
     with connect() as conn:
         conn.execute(
-            "INSERT INTO events(student_id, session_id, code, break_line, attempts, solved, confidence, created_at)"
-            " VALUES (?,?,?,?,?,?,?,?)",
-            (student_id, session_id, code, break_line, attempts, int(solved), confidence, _now()),
+            "INSERT INTO events(student_id, session_id, code, break_line, attempts, solved, confidence, is_seeded, created_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?)",
+            (student_id, session_id, code, break_line, attempts, int(solved), confidence, int(is_seeded), _now()),
         )
 
 
@@ -429,17 +455,126 @@ def student_profile(student_id: str) -> dict[str, Any]:
     }
 
 
+# ----------------------------------------------------------- interventions --
+
+def upsert_intervention(
+    klass: str,
+    code: str,
+    problem: str = "",
+    answer: list[str] | None = None,
+    priority: int | bool = 1,
+    active: bool = True,
+) -> dict[str, Any]:
+    """Create or update a teacher intervention for (klass, code)."""
+    now = _now()
+    prio_val = int(priority) if isinstance(priority, bool) else int(priority)
+    active_val = 1 if active else 0
+    ans_json = json.dumps(answer or [])
+
+    with connect() as conn:
+        existing = conn.execute(
+            "SELECT id, problem, answer FROM interventions WHERE klass=? AND code=? ORDER BY id DESC LIMIT 1",
+            (klass, code),
+        ).fetchone()
+        if existing:
+            new_problem = problem if problem else existing["problem"]
+            new_answer = ans_json if (problem or answer) else existing["answer"]
+            conn.execute(
+                "UPDATE interventions SET problem=?, answer=?, priority=?, active=?, created_at=? WHERE id=?",
+                (new_problem, new_answer, prio_val, active_val, now, existing["id"]),
+            )
+            row_id = int(existing["id"])
+        else:
+            cur = conn.execute(
+                "INSERT INTO interventions(klass, code, problem, answer, priority, active, created_at) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (klass, code, problem, ans_json, prio_val, active_val, now),
+            )
+            row_id = int(cur.lastrowid)
+
+        row = conn.execute("SELECT * FROM interventions WHERE id=?", (row_id,)).fetchone()
+
+    return {
+        "id": int(row["id"]),
+        "klass": row["klass"],
+        "code": row["code"],
+        "problem": row["problem"],
+        "priority": int(row["priority"]),
+        "active": bool(row["active"]),
+        "created_at": row["created_at"],
+    }
+
+
+def list_interventions(
+    klass: str,
+    active_only: bool = True,
+    include_answer: bool = False,
+) -> list[dict[str, Any]]:
+    query = "SELECT * FROM interventions WHERE klass=?"
+    if active_only:
+        query += " AND active=1"
+    query += " ORDER BY priority DESC, created_at DESC"
+    with connect() as conn:
+        rows = conn.execute(query, (klass,)).fetchall()
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        item: dict[str, Any] = {
+            "id": int(r["id"]),
+            "klass": r["klass"],
+            "code": r["code"],
+            "problem": r["problem"],
+            "priority": int(r["priority"]),
+            "active": bool(r["active"]),
+            "created_at": r["created_at"],
+        }
+        if include_answer:
+            item["answer"] = json.loads(r["answer"])
+        out.append(item)
+    return out
+
+
 # ---------------------------------------------------------------- teacher ----
+
+def _cluster_insights(
+    code: str,
+    count: int,
+    students: int,
+    solved: int,
+    avg_break: float,
+    avg_attempts: float,
+) -> tuple[str, str]:
+    info = CODE_INFO.get(code, CODE_INFO["UNCLASSIFIED"])
+    solved_pct = int(round((solved / count) * 100)) if count else 0
+    insight_en = (
+        f"{count} event(s) across {students} student(s); {solved_pct}% resolved, "
+        f"avg break line {avg_break:.1f}, avg attempts {avg_attempts:.1f} — {info['concept_en']}."
+    )
+    insight_hi = (
+        f"{students} छात्र(ों) में {count} घटनाएँ; {solved_pct}% हल, "
+        f"औसत त्रुटि पंक्ति {avg_break:.1f}, औसत प्रयास {avg_attempts:.1f} — {info['concept_hi']}।"
+    )
+    return insight_en, insight_hi
+
 
 def teacher_overview(klass: str = "10-B", limit_examples: int = 4) -> dict[str, Any]:
     with connect() as conn:
+        class_rows = conn.execute(
+            "SELECT DISTINCT klass FROM students ORDER BY klass"
+        ).fetchall()
+        classes = [str(r["klass"]) for r in class_rows if r["klass"]]
+        if klass not in classes:
+            classes.append(klass)
+            classes.sort()
+
         rows = conn.execute(
             """
             SELECT e.code                                  AS code,
                    COUNT(*)                                AS n,
                    COUNT(DISTINCT e.student_id)            AS students,
                    SUM(e.solved)                           AS solved,
-                   AVG(e.break_line)                       AS avg_break
+                   AVG(e.break_line)                       AS avg_break,
+                   AVG(e.attempts)                         AS avg_attempts,
+                   AVG(e.confidence)                       AS avg_confidence
             FROM events e JOIN students s ON s.id = e.student_id
             WHERE s.klass = ?
             GROUP BY e.code
@@ -448,27 +583,46 @@ def teacher_overview(klass: str = "10-B", limit_examples: int = 4) -> dict[str, 
             (klass,),
         ).fetchall()
 
+        interventions = list_interventions(klass, active_only=True, include_answer=False)
+        iv_by_code = {iv["code"]: iv for iv in interventions}
+
         clusters = []
         for row in rows:
+            code = row["code"]
+            iv = iv_by_code.get(code)
             examples = conn.execute(
                 """
                 SELECT e.session_id, e.break_line, e.attempts, e.solved, e.confidence,
-                       s.problem
+                       e.is_seeded, s.problem
                 FROM events e
                 JOIN sessions s ON s.id = e.session_id
                 JOIN students owner ON owner.id = e.student_id
                 WHERE e.code = ? AND owner.klass = ?
                 ORDER BY e.created_at DESC LIMIT ?
                 """,
-                (row["code"], klass, limit_examples),
+                (code, klass, limit_examples),
             ).fetchall()
+            avg_break = round(row["avg_break"] or 0.0, 1)
+            avg_attempts = round(row["avg_attempts"] or 0.0, 2)
+            avg_conf = round(row["avg_confidence"] or 0.0, 2)
+            solved_count = int(row["solved"] or 0)
+            insight_en, insight_hi = _cluster_insights(
+                code, int(row["n"]), int(row["students"]), solved_count, avg_break, avg_attempts
+            )
             clusters.append(
                 {
-                    "code": row["code"],
-                    "count": row["n"],
-                    "students": row["students"],
-                    "solved": int(row["solved"] or 0),
-                    "avg_break_line": round(row["avg_break"] or 0, 1),
+                    "code": code,
+                    "count": int(row["n"]),
+                    "students": int(row["students"]),
+                    "solved": solved_count,
+                    "priority": int(iv["priority"]) if iv else 0,
+                    "is_priority": bool(iv and iv["priority"]),
+                    "assigned_practice": iv["problem"] if (iv and iv["problem"]) else None,
+                    "avg_attempts": avg_attempts,
+                    "avg_break_line": avg_break,
+                    "avg_confidence": avg_conf,
+                    "insight_en": insight_en,
+                    "insight_hi": insight_hi,
                     "examples": [
                         {
                             "session": e["session_id"],
@@ -477,6 +631,8 @@ def teacher_overview(klass: str = "10-B", limit_examples: int = 4) -> dict[str, 
                             "solved": bool(e["solved"]),
                             "confidence": round(e["confidence"], 2),
                             "problem": (e["problem"] or "")[:120],
+                            "is_seeded": bool(e["is_seeded"]),
+                            "source": "seeded" if e["is_seeded"] else "live",
                         }
                         for e in examples
                     ],
@@ -485,7 +641,10 @@ def teacher_overview(klass: str = "10-B", limit_examples: int = 4) -> dict[str, 
 
         totals = conn.execute(
             """
-            SELECT COUNT(*) AS reports, COUNT(DISTINCT e.student_id) AS students
+            SELECT COUNT(*) AS reports,
+                   COUNT(DISTINCT e.student_id) AS students,
+                   SUM(CASE WHEN e.is_seeded = 0 THEN 1 ELSE 0 END) AS live_reports,
+                   SUM(CASE WHEN e.is_seeded = 1 THEN 1 ELSE 0 END) AS seeded_reports
             FROM events e JOIN students s ON s.id = e.student_id WHERE s.klass = ?
             """,
             (klass,),
@@ -493,7 +652,12 @@ def teacher_overview(klass: str = "10-B", limit_examples: int = 4) -> dict[str, 
 
     return {
         "class": klass,
+        "klass": klass,
+        "classes": classes,
         "reports": int(totals["reports"] or 0),
         "students": int(totals["students"] or 0),
+        "live_reports": int(totals["live_reports"] or 0),
+        "seeded_reports": int(totals["seeded_reports"] or 0),
         "clusters": clusters,
+        "interventions": interventions,
     }

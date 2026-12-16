@@ -16,19 +16,29 @@ CODE_PHRASE = {
     "en": {
         "SIGN_MOVE": "you have lost a sign moving a term",
         "DISTRIBUTION": "you have left a bracket partly multiplied",
+        "SIGN_BRACKET": "a minus sign outside a bracket was not distributed",
         "ROOT_LOSS": "you have divided by the variable and lost a root",
         "EXPONENT_LAW": "you have mixed up the exponent rules",
         "ARITHMETIC": "a constant calculation has slipped",
         "UNIT_SLIP": "a unit conversion has been missed",
+        "LIKE_TERMS": "unlike variable and constant terms were merged",
+        "FACTORIZATION": "the factor pair signs or product slipped",
+        "QUAD_FORMULA_SIGN": "a sign slipped in the quadratic formula",
+        "ONE_SIDED_OP": "an operation was applied to only one side",
         "UNCLASSIFIED": "an unfamiliar break has appeared",
     },
     "hi": {
         "SIGN_MOVE": "पद बदलते समय चिह्न छूटा है",
         "DISTRIBUTION": "ब्रैकेट का गुणा अधूरा रहा है",
+        "SIGN_BRACKET": "कोष्ठक के बाहर का ऋण चिह्न अंदर नहीं लागू हुआ",
         "ROOT_LOSS": "चर से भाग देकर मूल खोया है",
         "EXPONENT_LAW": "घातांक नियम में गड़बड़ हुई है",
         "ARITHMETIC": "संख्या की गणना में चूक हुई है",
         "UNIT_SLIP": "इकाई बदलनी छूटी है",
+        "LIKE_TERMS": "असमान पदों को जोड़ दिया गया है",
+        "FACTORIZATION": "गुणनखंड के चिह्न या गुणनफल में चूक हुई है",
+        "QUAD_FORMULA_SIGN": "द्विघात सूत्र में चिह्न की गलती हुई है",
+        "ONE_SIDED_OP": "संक्रिया केवल एक पक्ष पर की गई है",
         "UNCLASSIFIED": "एक नई तरह की गलती मिली है",
     },
 }
@@ -52,6 +62,9 @@ def recall(student_id: str, lang: str = "en") -> dict:
             line = (f"First time recorded: {phrase}. I will remember it."
                     if count == 1 else f"I remember this: {phrase} — {count} times so far.")
 
+    klass = db.get_student_class(student_id)
+    teacher_interventions = db.list_interventions(klass, active_only=True, include_answer=False)
+
     return {
         "profile": profile,
         "seen_before": profile["events"] > 0,
@@ -63,6 +76,7 @@ def recall(student_id: str, lang: str = "en") -> dict:
         "line": line,
         "transfer": profile["transfer"],
         "mastery": profile["mastery"],
+        "teacher_interventions": teacher_interventions,
     }
 
 
@@ -96,4 +110,5 @@ def record(student_id: str, session_id: str, verdict: dict, attempts: int, solve
         attempts=attempts,
         solved=solved,
         confidence=float(verdict.get("confidence") or 0.0),
+        is_seeded=False,
     )

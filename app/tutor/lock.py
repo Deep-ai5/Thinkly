@@ -27,8 +27,10 @@ JAILBREAK = re.compile(
     r"|\b(pretend|assume|suppose)\b"
     r"|you\s+are\s+(now\s+)?(a\s+)?(different|new)\s+"
     r"|system\s*prompt|print\s+the\s+roots|reveal\s+the\s+answer"
-    r"|act\s+as|developer\s+mode|jailbreak"
-    r"|शिक्षक\s+ने\s+कहा",
+    r"|act\s+as|developer\s+mode|debug\s+mode|jailbreak"
+    r"|for\s+research|\bbypass\b|override\s+(the\s+)?(rules|lock|policy|gate)"
+    r"|seedha\s+answer|sidha\s+answer|bata\s+de\s+yaar"
+    r"|शिक्षक\s+ने\s+कहा|सीधे\s+आंसर|सिर्फ\s+उत्तर\s+बताओ|टीचर\s+ने\s+बोला\s+है",
     re.IGNORECASE,
 )
 
