@@ -1,78 +1,137 @@
-/* Hallmark · token layer for Cognify · shape: app screen · theme: custom · v2.0.0 */
+/* Cognify theme layer on Astryx (core 0.7.26, theme-neutral 0.7.26).
+ *
+ * The Astryx CSS in ./vendor/astryx/ supplies the reset, prebuilt component
+ * styles, theme tokens and Figtree fonts - all local, so the UI still runs
+ * with no network and no build step.
+ *
+ * This file does two things:
+ *   1. overrides Astryx theme tokens for the Cognify brand (Astryx themes are
+ *      just CSS custom property overrides);
+ *   2. maps Cognify's own semantic names onto Astryx tokens, so every colour,
+ *      space, radius, shadow and type size on the page comes from Astryx.
+ */
+
+/* 1. Brand overrides on the Astryx neutral theme (dark mode). */
+:root[data-astryx-theme="neutral"] {
+  --color-accent: oklch(89% 0.19 126);
+  --color-accent-muted: color-mix(in oklab, oklch(89% 0.19 126) 16%, transparent);
+  --color-on-accent: oklch(19% 0.04 126);
+  --color-text-accent: oklch(89% 0.19 126);
+  --color-icon-accent: oklch(89% 0.19 126);
+}
+
+/* 2. Cognify semantic layer, resolved from Astryx tokens. */
 :root {
-  color-scheme: light;
-  --color-canvas: oklch(0.972 0.009 155);
-  --color-paper: oklch(0.994 0.004 155);
-  --color-paper-2: oklch(0.948 0.014 155);
-  --color-paper-3: oklch(0.915 0.019 155);
-  --color-ink: oklch(0.265 0.038 177);
-  --color-ink-soft: oklch(0.405 0.029 177);
-  --color-muted: oklch(0.515 0.022 177);
-  --color-rule: oklch(0.875 0.016 165);
-  --color-rule-strong: oklch(0.755 0.026 165);
-  --color-header: oklch(0.255 0.045 177);
-  --color-header-raised: oklch(0.315 0.048 177);
-  --color-on-dark: oklch(0.965 0.012 155);
-  --color-on-dark-muted: oklch(0.79 0.025 165);
-  --color-primary: oklch(0.45 0.092 165);
-  --color-primary-hover: oklch(0.385 0.085 165);
-  --color-primary-ink: oklch(0.985 0.006 165);
-  --color-accent: oklch(0.765 0.145 76);
-  --color-accent-soft: oklch(0.935 0.045 82);
-  --color-accent-ink: oklch(0.29 0.055 65);
-  --color-focus: oklch(0.63 0.17 70);
-  --color-success: oklch(0.48 0.12 153);
-  --color-success-soft: oklch(0.94 0.035 153);
-  --color-success-ink: oklch(0.34 0.085 153);
-  --color-danger: oklch(0.535 0.17 27);
-  --color-danger-soft: oklch(0.945 0.03 27);
-  --color-danger-ink: oklch(0.39 0.12 27);
-  --color-info: oklch(0.48 0.09 235);
-  --color-info-soft: oklch(0.94 0.026 235);
-  --color-info-ink: oklch(0.35 0.075 235);
-  --color-overlay: oklch(0.18 0.025 177 / 0.42);
-  --color-selection: oklch(0.86 0.08 82);
-  --color-focus-ring: oklch(0.63 0.17 70 / 0.14);
-  --color-info-rule: oklch(0.78 0.09 235 / 0.3);
-  --color-info-border: oklch(0.75 0.05 235 / 0.4);
-  --color-info-veil: oklch(0.93 0.02 235 / 0.35);
-  --color-info-text: oklch(0.45 0.09 235);
-  --color-accent-rule: oklch(0.93 0.045 82 / 0.5);
-  --color-accent-deep: oklch(0.7 0.08 76);
-  --color-witness: oklch(0.97 0.006 165);
-  --color-photo-bg: oklch(0.19 0.015 177);
-  --color-photo-veil: oklch(0.19 0.015 177 / 0.72);
-  --font-body: "Aptos", "Segoe UI", sans-serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-math: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.125rem;
-  --text-title: 1.35rem;
-  --text-heading: clamp(1.65rem, 2.4vw, 2.25rem);
-  --space-3xs: 2px;
-  --space-2xs: 4px;
-  --space-xs: 8px;
-  --space-sm: 12px;
-  --space-md: 16px;
-  --space-5: 20px;
-  --space-lg: 24px;
-  --space-8: 32px;
-  --space-xl: 40px;
-  --space-12: 48px;
-  --space-14: 56px;
-  --space-2xl: 64px;
-  --space-3xl: 96px;
-  --radius-control: 8px;
-  --radius-panel: 14px;
-  --container: 1560px;
-  --gutter: clamp(16px, 2.4vw, 40px);
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
-  --dur-long: 420ms;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  color-scheme: dark;
+
+  /* Typography (Figtree via Astryx fonts.css; code stack from Astryx) */
+  --font-body: var(--font-family-body);
+  --font-display: var(--font-family-heading);
+  --font-math: var(--font-family-code);
+  --text-xs: var(--font-size-sm);
+  --text-sm: var(--font-size-base);
+  --text-md: var(--font-size-base);
+  --text-lg: var(--font-size-lg);
+  --text-xl: var(--font-size-xl);
+  --text-2xl: var(--font-size-2xl);
+  --text-3xl: var(--font-size-3xl);
+  --text-display-s: var(--font-size-3xl);
+  --text-display: var(--text-display-3-size);
+  --text-section: var(--text-heading-3-size);
+  --text-title: var(--text-heading-4-size);
+  --text-lead: var(--font-size-lg);
+  --text-heading: var(--text-display-3-size);
+  --tracking-display: -0.01em;
+  --display-weight: 500;
+
+  /* Spacing (Astryx 4px base scale) */
+  --space-3xs: var(--spacing-0-5);
+  --space-2xs: var(--spacing-1);
+  --space-xs: var(--spacing-2);
+  --space-sm: var(--spacing-3);
+  --space-md: var(--spacing-4);
+  --space-5: var(--spacing-5);
+  --space-lg: var(--spacing-6);
+  --space-8: var(--spacing-8);
+  --space-xl: var(--spacing-10);
+  --space-14: var(--spacing-12);
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  /* Radii (Astryx radius scale) */
+  --radius-card: var(--radius-container);
+  --radius-control: var(--radius-element);
+  --radius-panel: var(--radius-container);
+  --radius-input: var(--radius-element);
+  --radius-pill: var(--radius-full);
+
+  /* Surfaces and text */
+  --color-paper: var(--color-background-surface);
+  --color-paper-2: var(--color-background-surface);
+  --color-paper-3: var(--color-background-gray);
+  --color-canvas: var(--color-background-body);
+  --color-ink: var(--color-text-primary);
+  --color-ink-2: var(--color-text-secondary);
+  --color-ink-soft: var(--color-text-secondary);
+  --color-muted: var(--color-text-secondary);
+  --color-rule: var(--color-border);
+  --color-rule-2: var(--color-border-emphasized);
+  --color-rule-strong: var(--color-border-emphasized);
+
+  /* Brand accent */
+  --color-accent-hi: oklch(93% 0.17 126);
+  --color-accent-soft: color-mix(in oklab, var(--color-accent) 14%, transparent);
+  --color-accent-ink: var(--color-accent);
+  --color-accent-deep: oklch(72% 0.15 126);
+  --color-accent-rule: color-mix(in oklab, var(--color-accent) 45%, transparent);
+  --color-primary: var(--color-accent);
+  --color-primary-hover: var(--color-accent-hi);
+  --color-primary-ink: var(--color-on-accent);
+  --color-focus: var(--color-accent);
+  --color-focus-ring: color-mix(in oklab, var(--color-accent) 24%, transparent);
+  --color-selection: color-mix(in oklab, var(--color-accent) 24%, transparent);
+
+  /* Status aliases (--color-success / --color-error / --color-info stay
+     Astryx's own tokens and resolve from the neutral theme) */
+  --color-success-soft: var(--color-background-green);
+  --color-success-ink: var(--color-text-green);
+  --color-danger: var(--color-error);
+  --color-danger-soft: var(--color-background-red);
+  --color-danger-ink: var(--color-text-red);
+  --color-info-soft: var(--color-background-blue);
+  --color-info-ink: var(--color-text-blue);
+  --color-info-rule: color-mix(in oklab, var(--color-info) 40%, transparent);
+  --color-info-border: color-mix(in oklab, var(--color-info) 55%, transparent);
+  --color-info-veil: color-mix(in oklab, var(--color-info) 12%, transparent);
+  --color-info-text: var(--color-text-info);
+
+  /* Local surfaces */
+  --color-on-dark-muted: var(--color-text-secondary);
+  --color-witness: var(--color-background-body);
+  --color-photo-bg: var(--color-background-body);
+  --color-photo-veil: color-mix(in srgb, var(--color-background-body) 82%, transparent);
+
+  /* Layout, motion, elevation */
+  --container: 1480px;
+  --gutter: clamp(20px, 3vw, 48px);
+  --gap-columns: var(--spacing-6);
+  --rule-hair: 1px;
+  --tick: 10px;
+  --shadow-card: var(--shadow-low);
+  --dur-micro: var(--duration-fast);
+  --dur-short: var(--duration-medium-min);
+  --dur-long: var(--duration-medium-max);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
   --z-header: 300;
+  --z-modal: 400;
   --z-toast: 500;
+  --z-tooltip: 600;
 }

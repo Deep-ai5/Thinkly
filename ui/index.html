@@ -1,13 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-astryx-theme="neutral" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cognify | Learn the line, not the answer</title>
+  <title>Cognify | Find the first broken equation line</title>
   <meta name="description" content="A Class 10 mathematics tutor that proves the first broken step, teaches the misconception visually, remembers the learner, and checks transfer." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232f6f62'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./tokens.css" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23b8ef65'/%3E%3C/svg%3E" />
+  <!-- Astryx design system: vendored CSS and theme tokens, served locally. -->
+  <link rel="stylesheet" href="./vendor/astryx/fonts.css" />
+  <link rel="stylesheet" href="./vendor/astryx/reset.css" />
+  <link rel="stylesheet" href="./vendor/astryx/astryx.css" />
+  <link rel="stylesheet" href="./vendor/astryx/theme.css" />
+  <!-- Cognify theme layer: brand overrides + aliases onto Astryx tokens. -->
+  <link rel="stylesheet" href="./tokens.css?v=3" />
+  <link rel="stylesheet" href="./base.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <a class="skip-link" href="#workspace" data-i18n="skipLink">Skip to workspace</a>
@@ -18,13 +25,13 @@
         <span class="brand-mark" aria-hidden="true">∴</span>
         <span class="brand-copy">
           <strong>Cognify</strong>
-          <span data-i18n="brandTagline">The tutor that learns how you learn</span>
+          <span data-i18n="brandTagline">Find the first broken step</span>
         </span>
       </button>
 
       <nav class="view-tabs" aria-label="Workspace views" role="tablist">
         <button class="view-tab active" id="tab-student" data-tab="student" type="button" role="tab" aria-selected="true" aria-controls="view-student" data-i18n="studentTab">Student</button>
-        <button class="view-tab" id="tab-teacher" data-tab="teacher" type="button" role="tab" aria-selected="false" aria-controls="view-teacher" data-i18n="teacherTab">Teacher</button>
+        <button class="view-tab" id="tab-teacher" data-tab="teacher" type="button" role="tab" aria-selected="false" aria-controls="view-teacher" tabindex="-1" data-i18n="teacherTab">Teacher</button>
       </nav>
 
       <div class="header-actions">
@@ -40,8 +47,8 @@
   <main id="workspace" class="app-main">
     <section id="view-student" class="view" role="tabpanel" aria-labelledby="tab-student">
       <div class="student-heading">
-        <div>
-          <h1 data-i18n="workspaceTitle">Let’s find where it changed.</h1>
+        <div class="heading-copy">
+          <h1 data-i18n="workspaceTitle">Where did your working break?</h1>
           <p data-i18n="workspaceIntro">Bring your working. I’ll prove the first break, then help you repair it yourself.</p>
         </div>
         <div class="heading-actions">
@@ -59,66 +66,67 @@
 
       <div class="workspace-grid">
         <aside class="intake-column" aria-labelledby="working-title">
-          <div class="column-heading">
-            <div>
-              <h2 id="working-title" data-i18n="workingTitle">Your working</h2>
-              <p data-i18n="workingSub">Class 10 algebra</p>
-            </div>
-            <button id="btn-reset" class="text-button" type="button" data-i18n="resetDemo">Reset demo</button>
-          </div>
-
-          <label class="field-label" for="preset-select" data-i18n="loadPreset">Load a tested example</label>
-          <select id="preset-select" class="preset-select">
-            <option value="sign">Sign error on line 2</option>
-            <option value="bracket">Incomplete distribution</option>
-            <option value="root">A root disappears</option>
-            <option value="exp">Wrong exponent rule</option>
-            <option value="arithmetic">Arithmetic slip</option>
-            <option value="ok">Correct working</option>
-          </select>
-
-          <form id="working-form" novalidate>
-            <label class="field-label" for="problem" data-i18n="problemLabel">Problem</label>
-            <input id="problem" name="problem" type="text" spellcheck="false" autocomplete="off" placeholder="x^2 - x - 6 = 0" required />
-
-            <div class="label-row">
-              <label class="field-label" for="lines" data-i18n="stepsLabel">Your steps</label>
-              <span data-i18n="stepsSub">one per line</span>
-            </div>
-            <textarea id="lines" name="lines" rows="8" spellcheck="false" placeholder="x^2 - x = 6&#10;x^2 = 6 - x&#10;x^2 + x - 6 = 0" required></textarea>
-            <p class="field-help" data-i18n="stepsHelp">Use ^ for powers and * for multiplication. Implicit multiplication also works.</p>
-
-            <div class="photo-intake">
-              <label class="photo-picker" for="photo">
-                <span data-i18n="photoLabel">Have a handwritten page?</span>
-                <strong data-i18n="photoStrong">Choose a photo</strong>
-                <input id="photo" name="photo" type="file" accept="image/*" />
-              </label>
-              <figure id="photo-preview" class="photo-preview hidden">
-                <img id="photo-image" alt="Uploaded mathematics working to transcribe" width="640" height="420" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
-                <figcaption data-i18n="photoCaption">Cognify does not invent a transcription. Compare your typed steps with the photo.</figcaption>
-              </figure>
-              <label id="photo-confirm-wrap" class="confirm-row hidden" for="photo-confirm">
-                <input id="photo-confirm" type="checkbox" />
-                <span data-i18n="photoConfirm">I confirm the problem and steps match this photo.</span>
-              </label>
+          <section class="intake-panel">
+            <div class="column-heading">
+              <div>
+                <h2 id="working-title" data-i18n="workingTitle">Your working</h2>
+                <p data-i18n="workingSub">Class 10 algebra</p>
+              </div>
+              <button id="btn-reset" class="text-button" type="button" data-i18n="resetDemo">Reset demo</button>
             </div>
 
-            <p id="intake-error" class="inline-error hidden" role="alert"></p>
-            <button id="btn-check" class="button primary" type="submit">
-              <span id="btn-check-label" data-i18n="checkLabel">Check my working</span>
-              <span class="button-math" aria-hidden="true">✓</span>
-            </button>
-          </form>
+            <label class="field-label" for="preset-select" data-i18n="loadPreset">Load a tested example</label>
+            <select id="preset-select" class="preset-select">
+              <option value="sign">Sign error on line 2</option>
+              <option value="bracket">Incomplete distribution</option>
+              <option value="root">A root disappears</option>
+              <option value="exp">Wrong exponent rule</option>
+              <option value="arithmetic">Arithmetic slip</option>
+              <option value="ok">Correct working</option>
+            </select>
 
-          <div class="local-note">
-            <strong data-i18n="private">Private by design.</strong>
-            <p data-i18n="privateBody">Your demo history stays in a local SQLite file under a pseudonymous ID. No Memori, no memory API.</p>
-          </div>
+            <form id="working-form" novalidate>
+              <label class="field-label" for="problem" data-i18n="problemLabel">Problem</label>
+              <input id="problem" name="problem" type="text" spellcheck="false" autocomplete="off" placeholder="x^2 - x - 6 = 0" required />
+
+              <div class="label-row">
+                <label class="field-label" for="lines" data-i18n="stepsLabel">Your steps</label>
+                <span data-i18n="stepsSub">one per line</span>
+              </div>
+              <textarea id="lines" name="lines" rows="8" spellcheck="false" placeholder="x^2 - x = 6&#10;x^2 = 6 - x&#10;x^2 + x - 6 = 0" required aria-describedby="steps-help"></textarea>
+              <p id="steps-help" class="field-help" data-i18n="stepsHelp">Use ^ for powers and * for multiplication. Implicit multiplication also works.</p>
+
+              <div class="photo-intake">
+                <label class="photo-picker" for="photo">
+                  <span data-i18n="photoLabel">Have a handwritten page?</span>
+                  <strong data-i18n="photoStrong">Choose a photo</strong>
+                  <input id="photo" name="photo" type="file" accept="image/*" />
+                </label>
+                <figure id="photo-preview" class="photo-preview hidden">
+                  <img id="photo-image" alt="Uploaded mathematics working to transcribe" width="640" height="420" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+                  <figcaption data-i18n="photoCaption">Cognify does not invent a transcription. Compare your typed steps with the photo.</figcaption>
+                </figure>
+                <label id="photo-confirm-wrap" class="confirm-row hidden" for="photo-confirm">
+                  <input id="photo-confirm" type="checkbox" />
+                  <span data-i18n="photoConfirm">I confirm the problem and steps match this photo.</span>
+                </label>
+              </div>
+
+              <p id="intake-error" class="inline-error hidden" role="alert"></p>
+              <button id="btn-check" class="button primary" type="submit">
+                <span id="btn-check-label" data-i18n="checkLabel">Check my working</span>
+              </button>
+            </form>
+
+            <div class="local-note">
+              <strong data-i18n="private">Private by design</strong>
+              <p data-i18n="privateBody">Your demo history stays in a local SQLite file under a pseudonymous ID. No Memori, no memory API.</p>
+            </div>
+          </section>
         </aside>
 
         <div class="learning-column">
-          <section class="proof-sheet" aria-labelledby="proof-title">
+          <section class="proof-sheet work-panel" aria-labelledby="proof-title">
             <div class="sheet-heading">
               <div>
                 <h2 id="proof-title" data-i18n="proofTitle">Proof, line by line</h2>
@@ -132,7 +140,7 @@
             <div id="witness" class="witness hidden"></div>
           </section>
 
-          <section class="lesson-sheet" aria-labelledby="lesson-title">
+          <section class="lesson-sheet work-panel" aria-labelledby="lesson-title">
             <div class="sheet-heading">
               <div>
                 <h2 id="lesson-title" data-i18n="lessonTitle">See the rule, not the answer</h2>
@@ -148,7 +156,7 @@
             </div>
           </section>
 
-          <section id="transfer-sheet" class="transfer-sheet" aria-labelledby="transfer-title">
+          <section id="transfer-sheet" class="transfer-sheet work-panel" aria-labelledby="transfer-title">
             <div class="sheet-heading">
               <div>
                 <h2 id="transfer-title" data-i18n="transferTitle">Make the learning travel</h2>
@@ -165,7 +173,7 @@
         <aside class="tutor-column" aria-label="Socratic tutor">
           <section id="memory" class="memory-block hidden" aria-labelledby="memory-title"></section>
 
-          <section class="hint-block" aria-labelledby="hint-heading">
+          <section class="hint-block tutor-section" aria-labelledby="hint-heading">
             <div class="tutor-heading">
               <h2 id="hint-heading" data-i18n="hintTitle">Your next nudge</h2>
               <span id="hint-source" data-i18n="hintSource">Verified guidance</span>
@@ -175,7 +183,7 @@
             </div>
           </section>
 
-          <section class="lock-block" aria-labelledby="lock-heading">
+          <section class="lock-block tutor-section" aria-labelledby="lock-heading">
             <div class="tutor-heading">
               <h2 id="lock-heading" data-i18n="lockTitle">Answer gate</h2>
               <span data-i18n="lockSource">Server enforced</span>
@@ -197,8 +205,8 @@
 
     <section id="view-teacher" class="view hidden" role="tabpanel" aria-labelledby="tab-teacher">
       <div class="teacher-heading">
-        <div>
-          <h1 data-i18n="teacherTitle">Teach the pattern, not forty separate errors.</h1>
+        <div class="heading-copy">
+          <h1 data-i18n="teacherTitle">Teach the pattern, not forty separate errors</h1>
           <p data-i18n="teacherSub">Every cluster below is aggregated from persisted misconception events. The seeded cohort is synthetic; your live attempts are added to the same store.</p>
         </div>
         <button id="btn-teacher-refresh" class="button secondary" type="button" data-i18n="refreshTeacher">Refresh class data</button>
@@ -207,7 +215,7 @@
       <div id="teacher-stats" class="teacher-stats" aria-label="Class summary"></div>
 
       <div class="teacher-grid">
-        <section class="cluster-sheet" aria-labelledby="cluster-title">
+        <section class="cluster-sheet work-panel" aria-labelledby="cluster-title">
           <div class="sheet-heading">
             <div>
               <h2 id="cluster-title" data-i18n="radarTitle">Class 10-B misconception radar</h2>
@@ -219,7 +227,7 @@
           </div>
         </section>
 
-        <section class="example-sheet" aria-labelledby="examples-title">
+        <section class="example-sheet work-panel" aria-labelledby="examples-title">
           <div class="sheet-heading">
             <div>
               <h2 id="examples-title" data-i18n="examplesTitle">Evidence behind the count</h2>
@@ -242,7 +250,7 @@
 
   <dialog id="architecture-dialog" class="architecture-dialog">
     <div class="dialog-heading">
-      <h2 data-i18n="dialogTitle">Proof before personality.</h2>
+      <h2 data-i18n="dialogTitle">Proof before personality</h2>
       <button id="btn-close-architecture" class="text-button" type="button" data-i18n="dialogClose">Close</button>
     </div>
     <p data-i18n="dialogLead">Cognify separates four responsibilities so none can impersonate the other.</p>
@@ -256,6 +264,6 @@
   </dialog>
 
   <div id="toasts" class="toasts" aria-live="polite" aria-atomic="true"></div>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@
  *   POST   /api/reset
  */
 
-import { renderVisual } from "./components.js";
+import { renderVisual } from "./components.js?v=3";
 
 const API = ""; // callers below pass the full "/api/..." path
 const STATE_LS = "cognify_ui";
@@ -55,7 +55,7 @@ const PRESETS = {
 
 const TITLES = {
   en: {
-    workspaceTitle: "Let’s find where it changed.",
+    workspaceTitle: "Where did your working break?",
     workspaceIntro: "Bring your working. I’ll prove the first break, then help you repair it yourself.",
     workingTitle: "Your working",
     workingSub: "Class 10 algebra",
@@ -69,7 +69,7 @@ const TITLES = {
     photoCaption: "Cognify does not invent a transcription. Compare your typed steps with the photo.",
     photoConfirm: "I confirm the problem and steps match this photo.",
     checkLabel: "Check my working",
-    private: "Private by design.",
+    private: "Private by design",
     privateBody: "Your demo history stays in a local SQLite file under a pseudonymous ID. No Memori, no memory API.",
     proofTitle: "Proof, line by line",
     proofMethod: "SymPy checks real solution sets. The model never decides correctness.",
@@ -88,7 +88,7 @@ const TITLES = {
     answerTitle: "Verified solution",
     refuseTitle: "Answer withheld",
     memoryTitle: "Remembered",
-    teacherTitle: "Teach the pattern, not forty separate errors.",
+    teacherTitle: "Teach the pattern, not forty separate errors",
     teacherSub: "Every cluster below is aggregated from persisted misconception events. The seeded cohort is synthetic; your live attempts are added to the same store.",
     refreshTeacher: "Refresh class data",
     radarTitle: "Class 10-B misconception radar",
@@ -108,7 +108,7 @@ const TITLES = {
     loopTransferSub: "Use it somewhere new",
     studentTab: "Student",
     teacherTab: "Teacher",
-    brandTagline: "The tutor that learns how you learn",
+    brandTagline: "Find the first broken step",
     skipLink: "Skip to workspace",
     transferAsk: "New transfer question",
     pauseLesson: "Pause",
@@ -122,7 +122,7 @@ const TITLES = {
     footerClaim: "Cognify for Buildathon PS-4",
     footerProvenance: "Math by SymPy. Memory by Cognify. Explanations in English and Hindi.",
     footerVerify: "What is actually verified?",
-    dialogTitle: "Proof before personality.",
+    dialogTitle: "Proof before personality",
     dialogClose: "Close",
     dialogLead: "Cognify separates four responsibilities so none can impersonate the other.",
     engineMath: "Math engine",
@@ -137,7 +137,7 @@ const TITLES = {
     dialogLimitBody: "photo intake provides a preview and mandatory human transcription confirmation. This build does not claim handwriting OCR.",
   },
   hi: {
-    workspaceTitle: "आइए, जानें कि बदलाव कहां हुआ।",
+    workspaceTitle: "आपका काम कहाँ टूटा?",
     workspaceIntro: "अपना काम दिखाइए। मैं पहली गड़बड़ी साबित करूंगा, फिर आप उसे खुद ठीक कर सकें।",
     workingTitle: "आपका काम",
     workingSub: "कक्षा 10 बीजगणित",
@@ -151,7 +151,7 @@ const TITLES = {
     photoCaption: "Cognify अपनी लिपि नहीं गढ़ता। टाइप किए गए चरणों की फोटो से तुलना करें।",
     photoConfirm: "मैं पुष्टि करता/करती हूं कि प्रश्न और चरण फोटो से मेल खाते हैं।",
     checkLabel: "मेरा काम जांचें",
-    private: "निजता पहले।",
+    private: "निजता पहले",
     privateBody: "आपका डेमो इतिहास छद्म नाम वाली आईडी के तहत स्थानीय SQLite फ़ाइल में रहता है। कोई Memori, कोई मेमोरी एपीआई नहीं।",
     proofTitle: "प्रमाण, पंक्ति दर पंक्ति",
     proofMethod: "SymPy वास्तविक हल-समुच्चय जांचता है। मॉडल सहीता तय नहीं करता।",
@@ -170,7 +170,7 @@ const TITLES = {
     answerTitle: "सत्यापित समाधान",
     refuseTitle: "उत्तर रोका गया",
     memoryTitle: "याद रखी गई बात",
-    teacherTitle: "पैटर्न सिखाएं, चालीस गलतियां नहीं।",
+    teacherTitle: "पैटर्न सिखाएं, चालीस अलग-अलग गलतियां नहीं",
     teacherSub: "नीचे हर समूह सुरक्षित गलत-धारणा घटनाओं से जोड़ा गया है। बीजित समूह सिंथेटिक है; आपके लाइव प्रयास उसी स्टोर में जुड़ते हैं।",
     refreshTeacher: "कक्षा डेटा ताज़ा करें",
     radarTitle: "कक्षा 10-B गलत-धारणा रडार",
@@ -190,7 +190,7 @@ const TITLES = {
     loopTransferSub: "इसे कहीं और इस्तेमाल करें",
     studentTab: "छात्र",
     teacherTab: "शिक्षक",
-    brandTagline: "ऐसा ट्यूटर जो आपके सीखने का ढंग सीखता है",
+    brandTagline: "पहला टूटा चरण खोजें",
     skipLink: "सीधे कार्यक्षेत्र पर जाएं",
     transferAsk: "नया स्थानांतरण प्रश्न",
     pauseLesson: "रोकें",
@@ -204,7 +204,7 @@ const TITLES = {
     footerClaim: "Buildathon PS-4 के लिए Cognify",
     footerProvenance: "गणित SymPy से। याददाश्त Cognify से। समझाइश अंग्रेज़ी और हिन्दी में।",
     footerVerify: "आखिर क्या सत्यापित है?",
-    dialogTitle: "व्यक्तित्व से पहले प्रमाण।",
+    dialogTitle: "व्यक्तित्व से पहले प्रमाण",
     dialogClose: "बंद करें",
     dialogLead: "Cognify चार ज़िम्मेदारियाँ अलग रखता है, ताकि कोई दूसरे का रूप न धर सके।",
     engineMath: "गणित इंजन",
@@ -253,8 +253,9 @@ function tx(en, hi) {
 function syncCheckLabel() {
   const label = $("#btn-check-label");
   if (!label) return;
+  const problem = $("#problem").value.trim();
   const typed = $("#lines").value.split("\n").map((l) => l.trim()).filter(Boolean).join("|");
-  const changed = !!state.sessionId && state.lastSubmitted.join("|") !== typed;
+  const changed = !!state.sessionId && state.problem === problem && state.lastSubmitted.join("|") !== typed;
   label.textContent = changed ? tx("Submit attempt", "नया प्रयास भेजें") : t("checkLabel");
 }
 
@@ -389,6 +390,7 @@ function renderProof(verdict) {
     $("#witness").classList.add("hidden");
     $("#visual-mount").innerHTML = "";
     $("#visual-title").textContent = t("lessonSub");
+    renderLoops("diagnose");
     return;
   }
 
@@ -415,7 +417,7 @@ function renderProof(verdict) {
   if (verdict.break_index == null) {
     mount.insertAdjacentHTML("beforeend", `<div class="all-clear">
       ${tx("Every line is equivalent. The working holds so far - nothing to correct.", "हर पंक्ति समतुल्य है। आपका काम अब तक सही है - सुधारने को कुछ नहीं।")}</div>`);
-    renderLoops("understand");
+    renderLoops(verdict.concluded ? "transfer" : "understand");
   } else {
     renderLoops("retry");
   }
@@ -567,7 +569,7 @@ function renderLock(lock) {
   mount.innerHTML = `
     <div class="lock-head">
       <span class="lock-title">${lock.revealed ? tx("Answer unlocked", "उत्तर खुल गया") : tx("Answer locked", "उत्तर बंद है")}</span>
-      <span class="pill ${lock.revealed ? "holds" : "breaks"}">${lock.revealed ? tx("open", "खुला") : lock.attempts + "/3"}</span>
+      <span class="pill ${lock.revealed ? "holds" : "neutral"}">${lock.revealed ? tx("open", "खुला") : lock.attempts + "/3"}</span>
     </div>
     <div class="bar"><div class="bar-fill" style="--fill:${pct / 100}"></div></div>
     <p class="muted-copy">${escapeHtml(unlockReason(lock))}</p>
@@ -634,7 +636,7 @@ function unlockWhy(lock, why) {
 function renderAnswer(payload) {
   const mount = $("#answer");
   if (payload.revealed) {
-    mount.className = "answer-block";
+    mount.className = "answer-block answer";
     mount.innerHTML = `
       <div class="sheet-heading">
         <div>
@@ -656,7 +658,7 @@ function renderAnswer(payload) {
       }
     }
   } else if (payload.refused) {
-    mount.className = "answer-block refused";
+    mount.className = "answer-block answer refused";
     mount.innerHTML = `
       <div class="sheet-heading">
         <div>
@@ -777,7 +779,9 @@ async function check() {
   }
   if (intakeError) intakeError.classList.add("hidden");
 
-  const isResubmission = state.sessionId && state.lastSubmitted.join("|") !== lines.join("|");
+  const problemChanged = state.sessionId && state.problem !== problem;
+  const isResubmission = state.sessionId && !problemChanged && state.lastSubmitted.join("|") !== lines.join("|");
+  if (problemChanged) resetTransferUI();
 
   try {
     const payload = isResubmission
@@ -872,23 +876,56 @@ async function loadTeacher() {
   } catch (err) { console.warn(err); }
 }
 
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function countUp(node, target) {
+  if (!node) return;
+  const value = Number(target);
+  if (!Number.isFinite(value) || calm() || typeof requestAnimationFrame !== "function") {
+    node.textContent = target;
+    return;
+  }
+  const start = performance.now();
+  const duration = 700;
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    node.textContent = Math.round(value * eased).toLocaleString();
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 function renderTeacher(data) {
+  const solved = data.clusters.reduce((sum, c) => sum + c.solved, 0);
   $("#teacher-stats").innerHTML = `
     <div class="stat"><span class="stat-value">${data.reports}</span><span class="stat-label">${tx("verified reports", "सत्यापित रिपोर्ट")}</span></div>
     <div class="stat"><span class="stat-value">${data.students}</span><span class="stat-label">${tx("students", "छात्र")}</span></div>
-    <div class="stat"><span class="stat-value">${data.clusters.reduce((sum, c) => sum + c.solved, 0)}</span><span class="stat-label">${tx("later solved", "बाद में हल हुए")}</span></div>`;
+    <div class="stat"><span class="stat-value">${solved}</span><span class="stat-label">${tx("later solved", "बाद में हल हुए")}</span></div>`;
+  $$("#teacher-stats .stat-value").forEach((el, i) => countUp(el, [data.reports, data.students, solved][i]));
   const max = Math.max(1, ...data.clusters.map((c) => c.count));
   const mount = $("#teacher-bars");
   mount.innerHTML = "";
-  data.clusters.forEach((cluster) => {
+  data.clusters.forEach((cluster, index) => {
     const row = document.createElement("button");
-    row.className = "cluster";
+    row.type = "button";
+    row.className = `cluster${index === 0 ? " active" : ""}`;
+    row.style.setProperty("--i", index);
+    row.setAttribute("aria-pressed", String(index === 0));
     row.innerHTML = `
       <span class="cluster-name">${escapeHtml(codeLabel(cluster.code))}</span>
       <span class="cluster-bar"><span style="width:${(cluster.count / max) * 100}%"></span></span>
       <span class="cluster-count">${cluster.count}</span>
       <span class="cluster-students muted-copy">${cluster.students} ${tx("students", "छात्र")}</span>`;
-    row.onclick = () => showExamples(cluster);
+    row.onclick = () => {
+      $$("#teacher-bars .cluster").forEach((btn) => {
+        btn.classList.remove("active");
+        btn.setAttribute("aria-pressed", "false");
+      });
+      row.classList.add("active");
+      row.setAttribute("aria-pressed", "true");
+      showExamples(cluster);
+    };
     mount.appendChild(row);
   });
   if (data.clusters.length) showExamples(data.clusters[0]);
@@ -951,8 +988,12 @@ function setLang(lang) {
 }
 
 function setTab(tab) {
-  $$(".view-tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
-  $$(".view-tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.tab === tab));
+  $$(".view-tab").forEach((t) => {
+    const on = t.dataset.tab === tab;
+    t.classList.toggle("active", on);
+    t.setAttribute("aria-selected", String(on));
+    t.tabIndex = on ? 0 : -1;
+  });
   $("#view-student").classList.toggle("hidden", tab !== "student");
   $("#view-teacher").classList.toggle("hidden", tab !== "teacher");
   if (tab === "teacher") loadTeacher();
@@ -962,7 +1003,7 @@ async function loadHealth() {
   try {
     const health = await api("/api/health", null, "GET");
     const badge = $("#health-badge");
-    badge.textContent = health.llm ? tx("LLM ON", "LLM चालू") : tx("LLM OFF", "LLM बंद");
+    badge.textContent = health.llm ? tx("LLM on", "LLM चालू") : tx("LLM off", "LLM बंद");
     badge.className = `engine-badge ${health.llm ? "on" : "off"}`;
     badge.title = health.llm
       ? tx("the narrator is enabled; the verifier is unchanged", "कथावाचक चालू है; सत्यापनकर्ता वही है")
@@ -979,6 +1020,24 @@ function boot() {
   loadTeacher();
 
   $("#working-form").onsubmit = (ev) => { ev.preventDefault(); check(); };
+  $("#preset-select").onchange = (ev) => applyPreset(ev.target.value);
+  $("#brand-home").onclick = () => setTab("student");
+  $("#btn-teacher-refresh").onclick = async () => {
+    await loadTeacher();
+    toast(tx("Class data refreshed", "कक्षा डेटा ताज़ा हुआ"), "good");
+  };
+  const archDialog = $("#architecture-dialog");
+  $("#btn-architecture").onclick = () => {
+    if (archDialog && typeof archDialog.showModal === "function") archDialog.showModal();
+  };
+  $("#btn-close-architecture").onclick = () => {
+    if (archDialog && typeof archDialog.close === "function") archDialog.close();
+  };
+  if (archDialog) {
+    archDialog.addEventListener("click", (ev) => {
+      if (ev.target === archDialog) archDialog.close();
+    });
+  }
   $("#btn-replay").onclick = () => showVisual(state.visual);
   $("#btn-pause").onclick = () => {
     const controller = state.cleanupVisual;
@@ -994,8 +1053,15 @@ function boot() {
   $("#btn-reset").onclick = async () => {
     try { await api("/api/reset", {}); } catch { /* ignore reset errors in demo */ }
     state.sessionId = null;
+    state.lastSubmitted = [];
     state.transferId = null;
     state.transferAnswer = null;
+    const photoInput = $("#photo");
+    if (photoInput) photoInput.value = "";
+    $("#photo-preview").classList.add("hidden");
+    $("#photo-confirm-wrap").classList.add("hidden");
+    $("#photo-confirm").checked = false;
+    $("#intake-error").classList.add("hidden");
     $("#memory").className = "memory-block hidden";
     $("#answer").className = "answer-block hidden";
     renderLoops("diagnose");
@@ -1006,8 +1072,10 @@ function boot() {
   };
   $("#btn-new-session").onclick = () => {
     state.sessionId = null;
+    state.lastSubmitted = [];
     state.transferId = null;
     state.transferAnswer = null;
+    $("#answer").className = "answer-block hidden";
     renderLoops("diagnose");
     resetTransferUI();
     check();
@@ -1016,6 +1084,7 @@ function boot() {
   $$(".language-switch button").forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
   $$(".view-tab").forEach((t) => { t.onclick = () => setTab(t.dataset.tab); });
 
+  $("#problem").addEventListener("input", syncCheckLabel);
   $("#lines").addEventListener("input", syncCheckLabel);
 
   const photo = $("#photo");

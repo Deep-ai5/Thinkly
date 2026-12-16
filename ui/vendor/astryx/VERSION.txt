@@ -1,0 +1,10 @@
+Vendored Astryx files, copied locally so Cognify works offline with no build step.
+
+Source packages (npm):
+  @astryxdesign/core        0.7.26  -> reset.css, astryx.css
+  @astryxdesign/theme-neutral 0.7.26 -> theme.css, fonts.css, fonts/*.woff2
+
+Project: https://github.com/meta/astryx
+License: MIT (see LICENSE). Figtree font license: fonts/figtree.LICENSE.txt
+
+To update: npm pack the two packages, copy the same files, and update this note.
