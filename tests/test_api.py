@@ -129,6 +129,30 @@ def main() -> int:
     transfer = client.post("/api/transfer", json={"session_id": sid, "lang": "en"}).json()["question"]
     check("transfer question is verified", transfer["verified"] is True, str(transfer))
 
+    # --- reset clears s-demo transfers and mastery too ---------------------
+    demo_session = client.post("/api/session", json={"student_id": "s-demo", "problem": PROBLEM}).json()
+    demo_sid = demo_session["session_id"]
+    client.post("/api/analyze", json={
+        "session_id": demo_sid, "student_id": "s-demo", "problem": PROBLEM, "lines": BAD, "lang": "en",
+    })
+    demo_tr = client.post("/api/transfer", json={"session_id": demo_sid, "lang": "en"}).json()["question"]
+    # Solve the generated linear/quadratic transfer item with SymPy
+    from app.mathcore.parse import parse_equation
+    from app.mathcore.solve import solve_set, symbol_of
+    eq = parse_equation(demo_tr["problem"])
+    roots = solve_set(eq, symbol_of(eq.lhs, eq.rhs))["symbolic"]
+    client.post("/api/transfer/check", json={
+        "session_id": demo_sid, "transfer_id": demo_tr["transfer_id"],
+        "response": " or ".join(f"x = {r}" for r in roots), "lang": "en",
+    })
+    client.post("/api/reset", json={})
+    after_reset = client.post("/api/session", json={"student_id": "s-demo", "problem": PROBLEM}).json()["memory"]
+    check("reset clears s-demo events, transfers, and mastery",
+          after_reset["seen_before"] is False
+          and after_reset["transfer"] == {"attempts": 0, "correct": 0}
+          and after_reset["mastery"] == {},
+          str(after_reset))
+
     print()
     if failures:
         print(f"{len(failures)} failing: {', '.join(failures)}")

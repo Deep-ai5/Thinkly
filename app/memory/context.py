@@ -87,11 +87,12 @@ def record(student_id: str, session_id: str, verdict: dict, attempts: int, solve
         return
 
     code = verdict.get("code") or "UNCLASSIFIED"
+    break_index = verdict.get("break_index")
     db.add_event(
         student_id=student_id,
         session_id=session_id,
         code=code,
-        break_line=verdict.get("break_index"),
+        break_line=(break_index + 1) if break_index is not None else None,
         attempts=attempts,
         solved=solved,
         confidence=float(verdict.get("confidence") or 0.0),

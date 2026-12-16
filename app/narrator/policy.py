@@ -69,6 +69,13 @@ def narrate_hint(template: dict, memory_line: str = "") -> dict:
 
 def narrate_answer(verdict: dict, lang: str = "en") -> dict:
     roots = verdict.get("anchor_solutions") or []
+    if not roots:
+        text = (
+            "कोई वास्तविक हल नहीं है। यह प्रतिस्थापन और वास्तविक हल-समुच्चय से जाँचा गया है।"
+            if lang == "hi"
+            else "No real solution. Checked by real-domain solving, not by a guess."
+        )
+        return {"text": text, "source": "verifier", "llm": False}
     if lang == "hi":
         text = "सत्यापित हल: " + ", ".join(f"x = {r}" for r in roots) + \
                "। यह प्रतिस्थापन से जाँचा गया है, किसी अनुमान से नहीं।"

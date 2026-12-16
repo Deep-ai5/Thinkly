@@ -130,6 +130,9 @@ def seed(force: bool = False) -> dict:
 def reset_demo() -> None:
     """Clear the demo student's own history, keeping the seeded cohort."""
     with db.connect() as conn:
+        conn.execute("DELETE FROM transfer_attempts WHERE student_id='s-demo'")
+        conn.execute("DELETE FROM transfers WHERE student_id='s-demo'")
+        conn.execute("DELETE FROM mastery WHERE student_id='s-demo'")
         conn.execute("DELETE FROM events WHERE student_id='s-demo'")
         conn.execute("DELETE FROM sessions WHERE student_id='s-demo'")
         conn.execute("DELETE FROM prefs WHERE student_id='s-demo'")
