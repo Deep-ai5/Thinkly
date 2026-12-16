@@ -392,7 +392,13 @@ def analyze(problem: str, lines: list[str]) -> dict:
         # is outside the domain and is refused. Anchoring there would let the
         # student's own line become a "verified" answer to an unsupported
         # problem, which defeats both the proof and the gate.
-        if anchor_note == "expected exactly one '='":
+        is_word_problem = (
+            anchor_note == "expected exactly one '='"
+            and isinstance(problem, str)
+            and bool(re.search(r"\s", problem.strip()))
+            and not re.search(r"[+\-*/^()<>\[\]!?]", problem)
+        )
+        if is_word_problem:
             parseable = [p for p in parsed if p.kind == "eq" and p.eq is not None]
             if parseable:
                 anchor_eq = parseable[0].eq
@@ -452,32 +458,9 @@ def analyze(problem: str, lines: list[str]) -> dict:
         # equation (for example, "12" after "x = 12").  It never implicitly
         # means expression=0, and it does not replace the equation reference.
         if p.kind == "expr" and p.expr is not None and p.set_kind != "unparsed":
-            matches_side = False
+            side = None
             if isinstance(ref_eq, sp.Eq) and _polynomial_expression(p.raw_expr, p.expr):
-                matches_side = (
-                    _same_expression(ref_eq.lhs, p.expr)
-                    or _same_expression(ref_eq.rhs, p.expr)
-                )
-            if matches_side:
-                results.append({
-                    "index": i, "raw": p.raw, "status": "verified",
-                    "note": "equivalent to a side of the previous equation",
-                    "solutions": ref_set["symbolic"],
-                })
-            else:
-                results.append(_unverified_result(
-                    i, p, "a bare expression must restate a side of the previous equation",
-                ))
-                trusted = False
-            continue
-
-        if p.kind == "expr" and p.expr is not None and p.set_kind != "unparsed":
-            if not _polynomial_expression(p.raw_expr, p.expr):
-                results.append(_unverified_result(
-                    i, p, "only real polynomial expressions can be compared safely"))
-                trusted = False
-                continue
-            side = _restated_side(p.expr, ref_eq)
+                side = _restated_side(p.expr, ref_eq)
             if side is not None:
                 results.append({
                     "index": i,
@@ -489,7 +472,7 @@ def analyze(problem: str, lines: list[str]) -> dict:
                 })
                 continue
             results.append(_unverified_result(
-                i, p, "bare expression is not a side of the previous equation"))
+                i, p, "bare expression is not a polynomial side of the previous equation"))
             trusted = False
             continue
 

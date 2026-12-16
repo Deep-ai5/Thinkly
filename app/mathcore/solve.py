@@ -1,8 +1,9 @@
-"""Solution sets over the reals, with a tolerant comparison.
+"""Solution sets over the reals, compared exactly whenever produced here.
 
 The verifier's entire claim rests on this module: if two lines have different
 real solution sets, they are not the same statement, and the student changed
-the problem.  An unknown set is never treated as equal to another set.
+the problem.  An unknown set is never treated as equal to another set.  Floats
+are retained only for display, witnesses and legacy dictionary compatibility.
 """
 from __future__ import annotations
 
@@ -124,11 +125,11 @@ def solve_set(eq_or_expr, sym: sp.Symbol) -> dict:
         # turn a larger/parametric set into a convincing but false subset.
         if value is None:
             return _unknown()
-        try:
-            exact = sp.nsimplify(member)
-        except Exception:  # noqa: BLE001
-            exact = member
-        symbolic = str(exact if not member.is_Float else member)
+        # Do not nsimplify here: with its default tolerance it can replace an
+        # exact long rational by a nearby simpler fraction.  Decimal literals
+        # are already exact Rationals by the time they reach solveset.
+        exact = member
+        symbolic = str(member)
         pairs.append((value, symbolic, exact))
     return _finite_from_pairs(pairs)
 

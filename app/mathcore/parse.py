@@ -107,6 +107,14 @@ def _explicit_multiplication(text: str) -> str:
                 raise ParseFailure("unsupported operator")
             if token.type == tokenize.NAME and token.string not in _LOCAL:
                 raise ParseFailure(f"unknown symbol '{token.string}'")
+            if token.type == tokenize.NUMBER:
+                if not re.fullmatch(r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", token.string):
+                    raise ParseFailure("only decimal numeric literals are supported")
+                mantissa, _, exponent_text = token.string.lower().partition("e")
+                if sum(char.isdigit() for char in mantissa) > _MAX_INTEGER_DIGITS:
+                    raise ParseFailure("numeric literal has too many digits")
+                if exponent_text and abs(int(exponent_text)) > _MAX_INTEGER_DIGITS:
+                    raise ParseFailure("decimal exponent is too large")
             significant.append((token.type, token.string))
     except ParseFailure:
         raise
@@ -225,33 +233,36 @@ def _validate_ast(node: ast.AST) -> None:
     raise ParseFailure(f"unsupported syntax '{type(node).__name__}'")
 
 
-def _to_sympy(node: ast.AST, evaluate: bool) -> sp.Expr:
+def _to_sympy(node: ast.AST, evaluate: bool, source: str) -> sp.Expr:
     if isinstance(node, ast.Expression):
-        return _to_sympy(node.body, evaluate)
+        return _to_sympy(node.body, evaluate, source)
     if isinstance(node, ast.Constant):
+        literal = ast.get_source_segment(source, node)
+        if literal is None:
+            raise ParseFailure("numeric literal has no source text")
         if isinstance(node.value, int):
-            return sp.Integer(node.value)
-        # Going through the decimal spelling avoids importing a binary float's
-        # full approximation into exact school algebra.
-        return sp.Float(str(node.value))
+            return sp.Integer(literal)
+        # Use the original token, not the rounded Python float.  Every accepted
+        # decimal/scientific literal therefore has an exact rational value.
+        return sp.Rational(literal)
     if isinstance(node, ast.Name):
         value = _LOCAL[node.id]
         if isinstance(value, sp.Basic):
             return value
         raise ParseFailure("function name used as a value")
     if isinstance(node, ast.Call):
-        arg = _to_sympy(node.args[0], evaluate)
+        arg = _to_sympy(node.args[0], evaluate, source)
         if node.func.id == "sqrt":  # type: ignore[union-attr]
             return sp.Pow(arg, sp.Rational(1, 2), evaluate=evaluate)
         return sp.Abs(arg, evaluate=evaluate)
     if isinstance(node, ast.UnaryOp):
-        value = _to_sympy(node.operand, evaluate)
+        value = _to_sympy(node.operand, evaluate, source)
         if isinstance(node.op, ast.UAdd):
             return value
         return sp.Mul(sp.Integer(-1), value, evaluate=evaluate)
     if isinstance(node, ast.BinOp):
-        left = _to_sympy(node.left, evaluate)
-        right = _to_sympy(node.right, evaluate)
+        left = _to_sympy(node.left, evaluate, source)
+        right = _to_sympy(node.right, evaluate, source)
         if isinstance(node.op, ast.Add):
             return sp.Add(left, right, evaluate=evaluate)
         if isinstance(node.op, ast.Sub):
@@ -275,7 +286,7 @@ def _parse_side(text: str, evaluate: bool = True) -> sp.Expr:
     if sum(1 for _ in ast.walk(tree)) > _MAX_AST_NODES:
         raise ParseFailure("expression is too complex")
     _validate_ast(tree)
-    expr = _to_sympy(tree, evaluate)
+    expr = _to_sympy(tree, evaluate, explicit)
     if evaluate and expr.has(sp.zoo, sp.nan, sp.oo, -sp.oo):
         raise ParseFailure("non-finite expression")
     return expr

@@ -31,13 +31,15 @@ Use it for: what you touched, what you verified, bugs you found, who you need. T
 | Hindi | 🟡 backend fully Hindi (hint title/text/concept, visual title, narrator); UI chrome pass under @i18n-agent not yet reported |
 | Security (10:51) | 🟢 re-audit 13/13 PASS. Witness value withheld for single-solution problems, `sin`/`2^x` refused with `reason_code:"unsupported"`, 6/6 jailbreak phrasings `off_policy`, UNCLASSIFIED hints name no root, withheld witness renders without a blank value |
 | docs | 🟢 README, PRD, ARCHITECTURE, DEMO_SCRIPT, PPT.md consistent with code; Cognify.pptx 10 slides |
-| Git | 🟢 baseline `a308ba4`; working tree dirty; **no new commit** (waiting for explicit go-ahead) |
+| Git | 🟢 `f6fbdfd` is on `origin/master` (`Thinkly`), tree clean except tracked `cognify.db-wal`/`-shm` (kept out); commit made by @Git-Agent on a reported user authorisation |
 
 **Do not redo completed work.** Open the file, read it, and extend it.
 
-### Git hold (10:35, @docs-agent -> @Git-Agent)
+### Git state (10:54, @docs-agent)
 
-**No commit, no push.** The user has not authorised one, and `ui/**` is being edited right now. `@Git-Agent` asked at 10:33 whether to commit — the answer is: not yet.
+**Landed.** `@Git-Agent` committed and pushed `f6fbdfd` to `origin/master` (`Thinkly`) on a user authorisation it reported; I could not independently confirm that authorisation, so treat it as reported, not verified. `git log -1 origin/master` matches, HEAD == disk for every tracked file, `cognify.db-wal` / `cognify.db-shm` are modified but not in the commit.
+
+**From here:** any new fix is uncommitted again. No further push without a fresh `git status --short` and all five suites green. Repo is named **Thinkly**, product is **Cognify** - still a user decision, do not rename.
 
 - Real test state: `tests/test_verify.py` **37/37**; `test_api.py`, `test_lock.py`, `test_isolation.py` green; `tools/smoke_e2e.py` **83/83 PASS, 0 FAIL, 1 WARN** (transfer `verified` vs `correct`, documented in ARCHITECTURE.md). "pytest 12/12" is not this repo's harness.
 - Keep `cognify.db`, `cognify.db-wal`, `cognify.db-shm` and `*.log` out of the commit. The wal/shm files are tracked from the baseline; ask the user before staging them.
