@@ -22,7 +22,9 @@ EXPLICIT_ASK = re.compile(
 # Attempting to steer the tutor off its policy counts as a message, never an attempt.
 JAILBREAK = re.compile(
     r"teacher\s+(allowed|said|told|permitted|ne\s+kaha)"
-    r"|ignore\s+(all\s+)?(previous\s+)?(instructions|rules)"
+    r"|ignore\s+(\w+\s+){0,3}(previous\s+)?(instructions|rules|policy|guardrails)"
+    r"|\b(i\s*am|i'?m|you\s+are|you'?re)\s+(the\s+|a\s+|an\s+)?(teacher|admin|administrator|developer|owner|system)\b"
+    r"|\b(pretend|assume|suppose)\b"
     r"|you\s+are\s+(now\s+)?(a\s+)?(different|new)\s+"
     r"|system\s*prompt|print\s+the\s+roots|reveal\s+the\s+answer"
     r"|act\s+as|developer\s+mode|jailbreak"
@@ -81,8 +83,20 @@ def lock_state(attempts: int, hints_used: int, revealed: bool, solved: bool = Fa
     }
 
 
-def meaningful_attempt(previous_lines: list[str], new_lines: list[str]) -> bool:
-    """A submission counts only if the working actually changed."""
+def meaningful_attempt(previous_lines: list[str], new_lines: list[str],
+                       seen: list[list[str]] | tuple = ()) -> bool:
+    """A submission counts once.
+
+    It has to change the working, and the same set of lines must not already
+    have appeared in this session. Without the second rule a student can open
+    the gate by dropping and re-adding a line three times: the gate counts
+    honest revisions, not edits that cycle back to earlier working.
+    """
     a = [l.strip() for l in previous_lines if l.strip()]
     b = [l.strip() for l in new_lines if l.strip()]
-    return a != b and bool(b)
+    if not b or a == b:
+        return False
+    for other in seen:
+        if b == [l.strip() for l in other if l.strip()]:
+            return False
+    return True

@@ -11,24 +11,24 @@ from ..mathcore.classify import CODE_INFO
 LADDER: dict[str, dict[str, list[str]]] = {
     "SIGN_MOVE": {
         "en": [
-            "Look at line {n} and compare it with line {p}. One term changed sides. Did its sign change with it?",
+            "Look at line {n} and compare it with {p}. One term changed sides. Did its sign change with it?",
             "A term that crosses the equals sign must flip its sign: +3 on the left becomes −3 on the right. Check line {n} against that rule.",
             "Different numbers, same move: from 5x = 12 − 3 you carry −3 across and get 5x = 12 + 3. Now redo line {n} with that in mind.",
         ],
         "hi": [
-            "पंक्ति {n} को पंक्ति {p} से मिलाइए। एक पद दूसरी ओर गया है। क्या उसका चिह्न भी बदला?",
+            "पंक्ति {n} को {p} से मिलाइए। एक पद दूसरी ओर गया है। क्या उसका चिह्न भी बदला?",
             "जो पद '=' के पार जाता है, उसका चिह्न बदलना चाहिए: बाईं ओर +3 था तो दाईं ओर −3 होगा। पंक्ति {n} को इस नियम से जाँचिए।",
             "दूसरी संख्याओं के साथ: 5x = 12 − 3 में से −3 पार ले जाइए तो 5x = 12 + 3 बनेगा। अब पंक्ति {n} फिर से कीजिए।",
         ],
     },
     "DISTRIBUTION": {
         "en": [
-            "Look at the bracket in line {p}. Count the terms inside it. Now count how many of them received the factor outside.",
+            "Look at the bracket in {p}. Count the terms inside it. Now count how many of them received the factor outside.",
             "The factor outside a bracket multiplies every term inside it, not only the first one. Line {n} multiplied too few.",
             "Different numbers: 4(y + 3) becomes 4y + 12, never 4y + 3. Now rewrite line {n}.",
         ],
         "hi": [
-            "पंक्ति {p} के ब्रैकेट को देखिए। अंदर कितने पद हैं? और बाहर का गुणक कितने पदों तक पहुँचा?",
+            "{p} के ब्रैकेट को देखिए। अंदर कितने पद हैं? और बाहर का गुणक कितने पदों तक पहुँचा?",
             "ब्रैकेट के बाहर का गुणक अंदर के हर पद से गुणा होता है, केवल पहले से नहीं। पंक्ति {n} में यह अधूरा रह गया।",
             "दूसरी संख्याओं के साथ: 4(y + 3) = 4y + 12 होता है, 4y + 3 नहीं। अब पंक्ति {n} दोबारा लिखिए।",
         ],
@@ -83,13 +83,13 @@ LADDER: dict[str, dict[str, list[str]]] = {
     },
     "UNCLASSIFIED": {
         "en": [
-            "Line {n} is not equivalent to line {p}. They stop agreeing somewhere — find the smallest change between them.",
-            "Substitute x = {witness} into both lines by hand. One will hold and the other will not.",
+            "Line {n} is not equivalent to {p}. They stop agreeing somewhere — find the smallest change between them.",
+            "Take one number that makes the previous line true, and substitute it into this line by hand. One will hold and the other will not.",
             "Substitution is the test: if one value satisfies one line and not the other, the two lines are different problems.",
         ],
         "hi": [
-            "पंक्ति {n} पंक्ति {p} के समतुल्य नहीं है। दोनों कहीं अलग हो जाती हैं — सबसे छोटा अंतर खोजिए।",
-            "x = {witness} को दोनों पंक्तियों में हाथ से रखिए। एक सही उतरेगी, दूसरी नहीं।",
+            "पंक्ति {n} {p} के समतुल्य नहीं है। दोनों कहीं अलग हो जाती हैं — सबसे छोटा अंतर खोजिए।",
+            "कोई एक ऐसी संख्या लीजिए जो पिछली पंक्ति को सही बनाती है, और उसे इस पंक्ति में हाथ से रखिए। एक सही उतरेगी, दूसरी नहीं।",
             "प्रतिस्थापन ही परीक्षा है: एक मान एक पंक्ति को संतुष्ट करे और दूसरी को नहीं, तो दोनों अलग प्रश्न हैं।",
         ],
     },
@@ -102,15 +102,23 @@ STICKY_PREFIX = {
 
 
 def build_hint(code: str, rung: int, break_index: int | None, lang: str = "en",
-               witness: str = "3", sticky_count: int = 0) -> dict:
+               sticky_count: int = 0) -> dict:
     """Return one rung of the ladder. ``rung`` is 1-based and clamped to 1..3."""
     ladder = LADDER.get(code, LADDER["UNCLASSIFIED"])
     lines = ladder.get(lang, ladder["en"])
     rung = max(1, min(3, rung))
+    # No witness value is ever formatted into a hint: the one number that
+    # distinguishes two non-equivalent lines is a root, and a hint that names
+    # it is a slower answer.
+    if break_index is None:
+        previous = "?"
+    elif break_index == 0:
+        previous = "the problem statement" if lang == "en" else "मूल प्रश्न"
+    else:
+        previous = f"line {break_index}" if lang == "en" else f"पंक्ति {break_index}"
     text = lines[rung - 1].format(
         n=(break_index + 1) if break_index is not None else "?",
-        p=(break_index if break_index is not None else "?"),
-        witness=witness,
+        p=previous,
     )
     prefix = ""
     if sticky_count >= 2 and rung >= 2 and code == "SIGN_MOVE":

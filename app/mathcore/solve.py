@@ -42,18 +42,28 @@ def _unknown() -> dict:
     return {"kind": "unknown", "values": [], "symbolic": []}
 
 
-def _finite_from_pairs(pairs: list[tuple[float, str]]) -> dict:
-    """Sort and numerically de-duplicate finite solution values."""
+def _exact_equal(left: sp.Expr, right: sp.Expr) -> bool:
+    if left == right:
+        return True
+    try:
+        return sp.simplify(left - right) == 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _finite_from_pairs(pairs: list[tuple[float, str, sp.Expr]]) -> dict:
+    """Sort roots for display, but de-duplicate by exact value, not tolerance."""
     pairs.sort(key=lambda pair: pair[0])
-    unique: list[tuple[float, str]] = []
-    for value, symbolic in pairs:
-        if any(abs(value - old) <= 1e-10 * max(1.0, abs(value), abs(old)) for old, _ in unique):
+    unique: list[tuple[float, str, sp.Expr]] = []
+    for value, symbolic, exact in pairs:
+        if any(_exact_equal(exact, old_exact) for _, _, old_exact in unique):
             continue
-        unique.append((value, symbolic))
+        unique.append((value, symbolic, exact))
     return {
         "kind": "finite",
-        "values": [round(value, 12) for value, _ in unique],
-        "symbolic": [symbolic for _, symbolic in unique],
+        "values": [round(value, 12) for value, _, _ in unique],
+        "symbolic": [symbolic for _, symbolic, _ in unique],
+        "exact": [exact for _, _, exact in unique],
     }
 
 
@@ -67,10 +77,10 @@ def _union_answer_sets(statements: tuple[sp.Basic, ...], sym: sp.Symbol) -> dict
     if any(part["kind"] == "reals" for part in parts):
         return {"kind": "reals", "values": [], "symbolic": ["all real"]}
 
-    pairs: list[tuple[float, str]] = []
+    pairs: list[tuple[float, str, sp.Expr]] = []
     for part in parts:
         if part["kind"] == "finite":
-            pairs.extend(zip(part["values"], part["symbolic"]))
+            pairs.extend(zip(part["values"], part["symbolic"], part["exact"]))
     return _finite_from_pairs(pairs) if pairs else {"kind": "empty", "values": [], "symbolic": []}
 
 
@@ -107,15 +117,19 @@ def solve_set(eq_or_expr, sym: sp.Symbol) -> dict:
     if not members:
         return _unknown()
 
-    pairs: list[tuple[float, str]] = []
+    pairs: list[tuple[float, str, sp.Expr]] = []
     for member in members:
         value = _numeric(member)
         # Dropping just the members that cannot be represented numerically can
         # turn a larger/parametric set into a convincing but false subset.
         if value is None:
             return _unknown()
-        symbolic = str(sp.nsimplify(member) if not member.is_Float else member)
-        pairs.append((value, symbolic))
+        try:
+            exact = sp.nsimplify(member)
+        except Exception:  # noqa: BLE001
+            exact = member
+        symbolic = str(exact if not member.is_Float else member)
+        pairs.append((value, symbolic, exact))
     return _finite_from_pairs(pairs)
 
 
@@ -126,6 +140,18 @@ def same_set(a: dict, b: dict) -> bool:
         return True
     if a["kind"] != "finite":
         return False
+    if "exact" in a and "exact" in b:
+        if len(a["exact"]) != len(b["exact"]):
+            return False
+        unmatched = list(b["exact"])
+        for exact in a["exact"]:
+            match = next((i for i, other in enumerate(unmatched) if _exact_equal(exact, other)), None)
+            if match is None:
+                return False
+            unmatched.pop(match)
+        return True
+    # Backward compatibility for callers that construct the old dictionary
+    # shape themselves.  Sets produced by solve_set always use exact roots.
     if len(a["values"]) != len(b["values"]):
         return False
     for x, y in zip(a["values"], b["values"]):

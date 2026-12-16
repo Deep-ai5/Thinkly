@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Cognify | Learn the line, not the answer</title>
   <meta name="description" content="A Class 10 mathematics tutor that proves the first broken step, teaches the misconception visually, remembers the learner, and checks transfer." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232f6f62'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./tokens.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <a class="skip-link" href="#workspace" data-i18n="skipLink">Skip to workspace</a>
 
   <header class="app-header">
     <div class="header-inner">
@@ -17,13 +18,13 @@
         <span class="brand-mark" aria-hidden="true">∴</span>
         <span class="brand-copy">
           <strong>Cognify</strong>
-          <span>The tutor that learns how you learn</span>
+          <span data-i18n="brandTagline">The tutor that learns how you learn</span>
         </span>
       </button>
 
       <nav class="view-tabs" aria-label="Workspace views" role="tablist">
-        <button class="view-tab active" id="tab-student" data-tab="student" type="button" role="tab" aria-selected="true" aria-controls="view-student">Student</button>
-        <button class="view-tab" id="tab-teacher" data-tab="teacher" type="button" role="tab" aria-selected="false" aria-controls="view-teacher">Teacher</button>
+        <button class="view-tab active" id="tab-student" data-tab="student" type="button" role="tab" aria-selected="true" aria-controls="view-student" data-i18n="studentTab">Student</button>
+        <button class="view-tab" id="tab-teacher" data-tab="teacher" type="button" role="tab" aria-selected="false" aria-controls="view-teacher" data-i18n="teacherTab">Teacher</button>
       </nav>
 
       <div class="header-actions">
@@ -44,31 +45,31 @@
           <p data-i18n="workspaceIntro">Bring your working. I’ll prove the first break, then help you repair it yourself.</p>
         </div>
         <div class="heading-actions">
-          <span class="student-id">Demo student <strong>s-demo</strong></span>
-          <button id="btn-new-session" class="button secondary" type="button">New session</button>
+          <span class="student-id"><span data-i18n="studentId">Demo student</span> <strong>s-demo</strong></span>
+          <button id="btn-new-session" class="button secondary" type="button" data-i18n="newSession">New session</button>
         </div>
       </div>
 
       <ol class="learning-loop" aria-label="Learning progress">
-        <li class="current" data-loop="diagnose"><span>1</span><div><strong>Diagnose</strong><small>Find the first break</small></div></li>
-        <li data-loop="understand"><span>2</span><div><strong>Understand</strong><small>See the rule move</small></div></li>
-        <li data-loop="retry"><span>3</span><div><strong>Retry</strong><small>Repair your own line</small></div></li>
-        <li data-loop="transfer"><span>4</span><div><strong>Transfer</strong><small>Use it somewhere new</small></div></li>
+        <li class="current" data-loop="diagnose"><span>1</span><div><strong data-i18n="loopDiagnose">Diagnose</strong><small data-i18n="loopDiagnoseSub">Find the first break</small></div></li>
+        <li data-loop="understand"><span>2</span><div><strong data-i18n="loopUnderstand">Understand</strong><small data-i18n="loopUnderstandSub">See the rule move</small></div></li>
+        <li data-loop="retry"><span>3</span><div><strong data-i18n="loopRetry">Retry</strong><small data-i18n="loopRetrySub">Repair your own line</small></div></li>
+        <li data-loop="transfer"><span>4</span><div><strong data-i18n="loopTransfer">Transfer</strong><small data-i18n="loopTransferSub">Use it somewhere new</small></div></li>
       </ol>
 
       <div class="workspace-grid">
         <aside class="intake-column" aria-labelledby="working-title">
           <div class="column-heading">
             <div>
-              <h2 id="working-title">Your working</h2>
-              <p>Class 10 algebra</p>
+              <h2 id="working-title" data-i18n="workingTitle">Your working</h2>
+              <p data-i18n="workingSub">Class 10 algebra</p>
             </div>
-            <button id="btn-reset" class="text-button" type="button">Reset demo</button>
+            <button id="btn-reset" class="text-button" type="button" data-i18n="resetDemo">Reset demo</button>
           </div>
 
-          <label class="field-label" for="preset-select">Load a tested example</label>
+          <label class="field-label" for="preset-select" data-i18n="loadPreset">Load a tested example</label>
           <select id="preset-select" class="preset-select">
-            <option value="sign">Sign error on line 3</option>
+            <option value="sign">Sign error on line 2</option>
             <option value="bracket">Incomplete distribution</option>
             <option value="root">A root disappears</option>
             <option value="exp">Wrong exponent rule</option>
@@ -77,42 +78,42 @@
           </select>
 
           <form id="working-form" novalidate>
-            <label class="field-label" for="problem">Problem</label>
+            <label class="field-label" for="problem" data-i18n="problemLabel">Problem</label>
             <input id="problem" name="problem" type="text" spellcheck="false" autocomplete="off" placeholder="x^2 - x - 6 = 0" required />
 
             <div class="label-row">
-              <label class="field-label" for="lines">Your steps</label>
-              <span>one per line</span>
+              <label class="field-label" for="lines" data-i18n="stepsLabel">Your steps</label>
+              <span data-i18n="stepsSub">one per line</span>
             </div>
             <textarea id="lines" name="lines" rows="8" spellcheck="false" placeholder="x^2 - x = 6&#10;x^2 = 6 - x&#10;x^2 + x - 6 = 0" required></textarea>
-            <p class="field-help">Use ^ for powers and * for multiplication. Implicit multiplication also works.</p>
+            <p class="field-help" data-i18n="stepsHelp">Use ^ for powers and * for multiplication. Implicit multiplication also works.</p>
 
             <div class="photo-intake">
               <label class="photo-picker" for="photo">
-                <span>Have a handwritten page?</span>
-                <strong>Choose a photo</strong>
+                <span data-i18n="photoLabel">Have a handwritten page?</span>
+                <strong data-i18n="photoStrong">Choose a photo</strong>
+                <input id="photo" name="photo" type="file" accept="image/*" />
               </label>
-              <input id="photo" name="photo" type="file" accept="image/*" />
               <figure id="photo-preview" class="photo-preview hidden">
-                <img id="photo-image" alt="Uploaded mathematics working to transcribe" width="640" height="420" />
-                <figcaption>Cognify does not invent a transcription. Compare your typed steps with the photo.</figcaption>
+                <img id="photo-image" alt="Uploaded mathematics working to transcribe" width="640" height="420" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+                <figcaption data-i18n="photoCaption">Cognify does not invent a transcription. Compare your typed steps with the photo.</figcaption>
               </figure>
               <label id="photo-confirm-wrap" class="confirm-row hidden" for="photo-confirm">
                 <input id="photo-confirm" type="checkbox" />
-                <span>I confirm the problem and steps match this photo.</span>
+                <span data-i18n="photoConfirm">I confirm the problem and steps match this photo.</span>
               </label>
             </div>
 
             <p id="intake-error" class="inline-error hidden" role="alert"></p>
             <button id="btn-check" class="button primary" type="submit">
-              <span>Check my working</span>
+              <span id="btn-check-label" data-i18n="checkLabel">Check my working</span>
               <span class="button-math" aria-hidden="true">✓</span>
             </button>
           </form>
 
           <div class="local-note">
-            <strong>Private by design.</strong>
-            <p>Your demo history stays in a local SQLite file under a pseudonymous ID. No Memori, no memory API.</p>
+            <strong data-i18n="private">Private by design.</strong>
+            <p data-i18n="privateBody">Your demo history stays in a local SQLite file under a pseudonymous ID. No Memori, no memory API.</p>
           </div>
         </aside>
 
@@ -120,13 +121,13 @@
           <section class="proof-sheet" aria-labelledby="proof-title">
             <div class="sheet-heading">
               <div>
-                <h2 id="proof-title">Proof, line by line</h2>
-                <p id="proof-method">SymPy checks real solution sets. The model never decides correctness.</p>
+                <h2 id="proof-title" data-i18n="proofTitle">Proof, line by line</h2>
+                <p id="proof-method" data-i18n="proofMethod">SymPy checks real solution sets. The model never decides correctness.</p>
               </div>
               <span id="diagnosis-badge" class="status-badge neutral">Ready</span>
             </div>
             <div id="proof" class="proof" aria-live="polite">
-              <div class="loading-state"><span class="loader" aria-hidden="true"></span>Checking each transformation…</div>
+              <div class="loading-state"><span class="loader" aria-hidden="true"></span><span data-i18n="proofLoading">Checking each transformation…</span></div>
             </div>
             <div id="witness" class="witness hidden"></div>
           </section>
@@ -134,29 +135,29 @@
           <section class="lesson-sheet" aria-labelledby="lesson-title">
             <div class="sheet-heading">
               <div>
-                <h2 id="lesson-title">See the rule, not the answer</h2>
+                <h2 id="lesson-title" data-i18n="lessonTitle">See the rule, not the answer</h2>
                 <p id="visual-title">The proof selects this visual lesson.</p>
               </div>
               <div class="lesson-controls">
-                <button id="btn-pause" class="icon-text-button" type="button" disabled>Pause</button>
-                <button id="btn-replay" class="icon-text-button" type="button" disabled>Replay</button>
+                <button id="btn-pause" class="icon-text-button" type="button" disabled data-i18n="pauseLesson">Pause</button>
+                <button id="btn-replay" class="icon-text-button" type="button" disabled data-i18n="replayLesson">Replay</button>
               </div>
             </div>
             <div id="visual-mount" class="visual-mount" aria-live="polite">
-              <div class="empty-state">Your adaptive lesson will appear after the first check.</div>
+              <div class="empty-state" data-i18n="visualEmpty">Your adaptive lesson will appear after the first check.</div>
             </div>
           </section>
 
           <section id="transfer-sheet" class="transfer-sheet" aria-labelledby="transfer-title">
             <div class="sheet-heading">
               <div>
-                <h2 id="transfer-title">Make the learning travel</h2>
-                <p>A fresh problem tests the same principle, without repeating the old answer.</p>
+                <h2 id="transfer-title" data-i18n="transferTitle">Make the learning travel</h2>
+                <p data-i18n="transferSub">A fresh problem tests the same principle, without repeating the old answer.</p>
               </div>
-              <button id="btn-transfer" class="button secondary" type="button" disabled>New transfer question</button>
+              <button id="btn-transfer" class="button secondary" type="button" disabled data-i18n="transferAsk">New transfer question</button>
             </div>
             <div id="transfer" class="transfer-content">
-              <div class="empty-state">Finish a diagnosis, then prove the idea on a new question.</div>
+              <div class="empty-state" data-i18n="emptyTransfer">Finish a diagnosis, then prove the idea on a new question.</div>
             </div>
           </section>
         </div>
@@ -166,29 +167,29 @@
 
           <section class="hint-block" aria-labelledby="hint-heading">
             <div class="tutor-heading">
-              <h2 id="hint-heading">Your next nudge</h2>
-              <span id="hint-source">Verified guidance</span>
+              <h2 id="hint-heading" data-i18n="hintTitle">Your next nudge</h2>
+              <span id="hint-source" data-i18n="hintSource">Verified guidance</span>
             </div>
             <div id="hint">
-              <p class="muted-copy">Check your working to receive a hint tied to the exact broken step.</p>
+              <p class="muted-copy" data-i18n="hintPlaceholder">Check your working to receive a hint tied to the exact broken step.</p>
             </div>
           </section>
 
           <section class="lock-block" aria-labelledby="lock-heading">
             <div class="tutor-heading">
-              <h2 id="lock-heading">Answer gate</h2>
-              <span>Server enforced</span>
+              <h2 id="lock-heading" data-i18n="lockTitle">Answer gate</h2>
+              <span data-i18n="lockSource">Server enforced</span>
             </div>
             <div id="lock">
-              <p class="muted-copy">Three changed submissions, or three hints followed by an explicit request.</p>
+              <p class="muted-copy" data-i18n="lockPlaceholder">Three changed submissions, or three hints followed by an explicit request.</p>
             </div>
           </section>
 
           <section id="answer" class="answer-block hidden" aria-live="polite"></section>
 
           <details class="policy-details">
-            <summary>Why won’t it just tell me?</summary>
-            <p>Because copying a root is not evidence of understanding. The server counts meaningful changes to your working, not button taps or prompt wording.</p>
+            <summary data-i18n="policySummary">Why won’t it just tell me?</summary>
+            <p data-i18n="policyBody">Because copying a root is not evidence of understanding. The server counts meaningful changes to your working, not button taps or prompt wording.</p>
           </details>
         </aside>
       </div>
@@ -197,10 +198,10 @@
     <section id="view-teacher" class="view hidden" role="tabpanel" aria-labelledby="tab-teacher">
       <div class="teacher-heading">
         <div>
-          <h1>Teach the pattern, not forty separate errors.</h1>
-          <p>Every cluster below is aggregated from persisted misconception events. The seeded cohort is synthetic; your live attempts are added to the same store.</p>
+          <h1 data-i18n="teacherTitle">Teach the pattern, not forty separate errors.</h1>
+          <p data-i18n="teacherSub">Every cluster below is aggregated from persisted misconception events. The seeded cohort is synthetic; your live attempts are added to the same store.</p>
         </div>
-        <button id="btn-teacher-refresh" class="button secondary" type="button">Refresh class data</button>
+        <button id="btn-teacher-refresh" class="button secondary" type="button" data-i18n="refreshTeacher">Refresh class data</button>
       </div>
 
       <div id="teacher-stats" class="teacher-stats" aria-label="Class summary"></div>
@@ -209,24 +210,24 @@
         <section class="cluster-sheet" aria-labelledby="cluster-title">
           <div class="sheet-heading">
             <div>
-              <h2 id="cluster-title">Class 10-B misconception radar</h2>
-              <p>Select a row to inspect anonymised, verified examples.</p>
+              <h2 id="cluster-title" data-i18n="radarTitle">Class 10-B misconception radar</h2>
+              <p data-i18n="radarSub">Select a row to inspect anonymised, verified examples.</p>
             </div>
           </div>
           <div id="teacher-bars" class="clusters">
-            <div class="loading-state"><span class="loader" aria-hidden="true"></span>Reading stored events…</div>
+            <div class="loading-state"><span class="loader" aria-hidden="true"></span><span data-i18n="teacherLoading">Reading stored events…</span></div>
           </div>
         </section>
 
         <section class="example-sheet" aria-labelledby="examples-title">
           <div class="sheet-heading">
             <div>
-              <h2 id="examples-title">Evidence behind the count</h2>
-              <p>No student names or uploaded images are exposed here.</p>
+              <h2 id="examples-title" data-i18n="examplesTitle">Evidence behind the count</h2>
+              <p data-i18n="examplesSub">No student names or uploaded images are exposed here.</p>
             </div>
           </div>
           <div id="teacher-examples" class="examples">
-            <div class="empty-state">Choose a misconception cluster to see its evidence.</div>
+            <div class="empty-state" data-i18n="emptyExamples">Choose a misconception cluster to see its evidence.</div>
           </div>
         </section>
       </div>
@@ -234,24 +235,24 @@
   </main>
 
   <footer class="app-footer">
-    <span>Cognify for Buildathon PS-4</span>
-    <span>Math by SymPy. Memory by Cognify. Explanations in English and Hindi.</span>
-    <button id="btn-architecture" class="text-button" type="button">What is actually verified?</button>
+    <span data-i18n="footerClaim">Cognify for Buildathon PS-4</span>
+    <span data-i18n="footerProvenance">Math by SymPy. Memory by Cognify. Explanations in English and Hindi.</span>
+    <button id="btn-architecture" class="text-button" type="button" data-i18n="footerVerify">What is actually verified?</button>
   </footer>
 
   <dialog id="architecture-dialog" class="architecture-dialog">
     <div class="dialog-heading">
-      <h2>Proof before personality.</h2>
-      <button id="btn-close-architecture" class="text-button" type="button">Close</button>
+      <h2 data-i18n="dialogTitle">Proof before personality.</h2>
+      <button id="btn-close-architecture" class="text-button" type="button" data-i18n="dialogClose">Close</button>
     </div>
-    <p>Cognify separates four responsibilities so none can impersonate the other.</p>
+    <p data-i18n="dialogLead">Cognify separates four responsibilities so none can impersonate the other.</p>
     <dl class="architecture-list">
-      <div><dt>Math engine</dt><dd>Parses a restricted algebra domain and compares real solution sets with SymPy.</dd></div>
-      <div><dt>Tutor policy</dt><dd>Owns attempts, hint rungs and the only answer-reveal decision on the server.</dd></div>
-      <div><dt>Learning memory</dt><dd>Stores verified misconception events, transfer outcomes and student preferences in SQLite.</dd></div>
-      <div><dt>Visual renderer</dt><dd>Maps misconception codes to allow-listed interactive components. No generated JavaScript runs.</dd></div>
+      <div><dt data-i18n="engineMath">Math engine</dt><dd data-i18n="engineMathDef">Parses a restricted algebra domain and compares real solution sets with SymPy.</dd></div>
+      <div><dt data-i18n="enginePolicy">Tutor policy</dt><dd data-i18n="enginePolicyDef">Owns attempts, hint rungs and the only answer-reveal decision on the server.</dd></div>
+      <div><dt data-i18n="engineMemory">Learning memory</dt><dd data-i18n="engineMemoryDef">Stores verified misconception events, transfer outcomes and student preferences in SQLite.</dd></div>
+      <div><dt data-i18n="engineVisual">Visual renderer</dt><dd data-i18n="engineVisualDef">Maps misconception codes to allow-listed interactive components. No generated JavaScript runs.</dd></div>
     </dl>
-    <p class="dialog-limit"><strong>Honest limit:</strong> photo intake provides a preview and mandatory human transcription confirmation. This build does not claim handwriting OCR.</p>
+    <p class="dialog-limit"><strong data-i18n="dialogLimitLabel">Honest limit:</strong> <span data-i18n="dialogLimitBody">photo intake provides a preview and mandatory human transcription confirmation. This build does not claim handwriting OCR.</span></p>
   </dialog>
 
   <div id="toasts" class="toasts" aria-live="polite" aria-atomic="true"></div>

@@ -61,9 +61,9 @@ POST /api/analyze
   ├─ find or create session for this exact problem   (switching problem = new session)
   ├─ verify_working(problem, lines)
   │     parse → solve → compare → classify → witness
-  ├─ memory.recall(student, lang)                    reads stored events, not a model
-  ├─ memory.record(...)                              one event per session, updated later
   ├─ solved = no break AND concluded
+  ├─ memory.record(...)                              one event per session, updated later
+  ├─ memory.recall(student, lang)                    reads stored events, not a model
   ├─ redact(verdict, unlocked = revealed or solved)  ← answers removed here
   ├─ build_visual(public_verdict, lang)              ← sees only redacted data
   └─ response: verdict, hint, lock, visual, memory, narrator mode
@@ -184,7 +184,7 @@ Refusals are responses, not errors: the UI shows the counter that explains the r
 | `witness.previous_solutions` | `null` + `previous_count` | full list |
 | `witness.current_solutions` | `null` + `current_count` | full list |
 | `witness.at`, substituted LHS/RHS | kept | kept |
-| `answer_withheld` | `true` | `false` |
+| `answer_withheld` | `true` | absent (nothing is withheld) |
 
 Two deliberate residues:
 
@@ -206,6 +206,8 @@ Three rungs per misconception, written per language in `hints.py`:
 3. a worked example with **different numbers**.
 
 `hints.py` is never passed the roots, so an answer in a hint would be a type error, not a policy violation.
+
+The diagnosis ships rung 1 and persists `hints_used = max(hints_used, 1)`, so the first `POST /api/hint` after a check advances to rung 2 and a re-check never repeats rung 1. A reveal therefore needs two more presses to finish the ladder, plus an explicit request — an empty message is not an ask.
 
 ### 7.2 Stickiness
 
@@ -289,7 +291,9 @@ No student name or image is ever selected. Examples are `{session, break_line, a
 
 `transfer.generate()` builds a problem from a per-code template and **solves it with SymPy before returning**. Unsolvable output is replaced by a trivial fallback marked `fallback: true`.
 
-The API stores the item privately and returns `public_question()` — problem, code, body, `transfer_id` — with no roots. `/api/transfer/check` verifies the student's response and only on `correct` returns the answer, writing a receipt and updating `mastery`.
+The API stores the item privately and returns `public_question()` - problem, code, body, `transfer_id` - with no roots. `/api/transfer/check` verifies the student's response and only on `correct` returns the answer, writing a receipt and updating `mastery`.
+
+Two booleans, on purpose: `verified` means *the check ran and the response parsed*, so a wrong but readable answer returns `verified: true, correct: false, status: "incorrect"`. A response that could not be parsed is `verified: false, status: "unverified"`. Correctness is `correct`; `verified` never means "right".
 
 `check_response()` is deliberately stricter than the main verifier: the response must be concluded **and** its solution set must equal the target set exactly. One correct root out of two is not a pass.
 

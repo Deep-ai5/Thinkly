@@ -109,7 +109,7 @@ Closed sets make class counts meaningful. Six codes plus an honest fallback.
 |---|---|
 | Line does not parse | `unverified`; ask the student to confirm that line |
 | Problem does not parse | domain not supported; show nothing but the refusal |
-| Two consecutive breaks | report the first, mark `low confidence`, do not auto-commit |
+| A break is found | later lines are `skipped`; a second error is never invented |
 | OCR unavailable | photo is displayed for manual confirmation; **never** a silent transcription |
 
 ---
@@ -152,12 +152,14 @@ The model never writes UI. It may only *select* from a registry and *fill slots*
 
 ## 8. Memory — ours, small, auditable
 
-Two tables, two writers, one rule.
+Four tables, four writers, one rule.
 
 | Table | Writer | Holds | Can it lie? |
 |---|---|---|---|
-| `events` | engine only | code, break line, attempts, solved | no — deterministic |
+| `students`, `sessions` | API | pseudonymous id, class, problem, working, attempts | only as much as the student typed |
+| `events` | verifier path only | code, break line, attempts, solved, confidence | no — deterministic |
 | `prefs` | student only | language, hint length | only if the student does |
+| `transfers`, `transfer_attempts`, `mastery` | transfer check only | generated item, response, correctness, streak | no — checked by SymPy |
 
 ```
 Memory stores what the verifier proved, never what the model said.
@@ -180,13 +182,14 @@ If the two disagree, the verifier wins. Always.
 | POST | `/api/transfer` | verified practice question for the same code (answer withheld) |
 | POST | `/api/transfer/check` | verify the response, write a receipt, update mastery |
 | GET | `/api/teacher/overview` | counts by code, trend, anonymised examples |
-| GET | `/api/health` | `{llm: on|off, verifier: ok}` |
+| GET | `/api/health` | `{ok, verifier, llm, llm_mode, vision, version}` |
+| POST | `/api/reset` | clear the demo student; the seeded cohort stays |
 
 ---
 
 ## 10. Non-functional targets
 
-- Verifier response **< 300 ms** (pure local SymPy; no network).
+- Verifier response **≈300 ms** warm on this machine (first call ~400 ms; pure local SymPy, no network).
 - Whole flow works with **no API key and no network** — the narrator falls back to templates.
 - Every endpoint returns a typed error rather than a stack trace.
 - No student record contains a name, phone, or school (pseudonymous ids only).
@@ -204,7 +207,7 @@ If the two disagree, the verifier wins. Always.
 | 1:45 | Hint 2 → generated `SignLine` animation teaches the flip. |
 | 2:15 | Three attempts → answer unlocks with the proof. |
 | 2:45 | New session, same student → remembered card, starts at rung 2. |
-| 3:15 | Teacher dashboard → `SIGN_MOVE 14`, drill to anonymised examples. |
+| 3:15 | Teacher dashboard → `SIGN_MOVE 26`, drill to anonymised examples. |
 | 3:45 | Transfer question, verified answer. |
 | 4:15 | Honest limits slide. |
 

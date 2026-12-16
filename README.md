@@ -121,7 +121,7 @@ curl -s localhost:8000/api/analyze -H "Content-Type: application/json" -d '{
 ## Tests
 
 ```powershell
-python tests/test_verify.py      # 11/11  verifier scenarios, including counterexamples
+python tests/test_verify.py      # 34/34  verifier scenarios, including counterexamples
 python tests/test_api.py         # end-to-end API, jailbreak suite, redaction
 python tests/test_lock.py        #       attempt counting and reveal gate
 python tests/test_isolation.py   #       architectural claims: no answer in a locked payload
@@ -170,4 +170,4 @@ The database holds pseudonymous ids, working lines, misconception codes and pref
 
 ## Dependencies
 
-FastAPI, Uvicorn, SymPy, Pydantic, python-multipart, httpx (tests). All permissive licences. SQLite is in the standard library. No Memori, no PC-ME, no prior-repository code.
+FastAPI, Uvicorn, SymPy, Pydantic, and httpx (tests only — it ships with `fastapi.testclient`). All permissive licences. SQLite is in the standard library. No Memori, no PC-ME, no prior-repository code.

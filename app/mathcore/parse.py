@@ -143,7 +143,16 @@ def _small_integer_exponent(node: ast.AST) -> int:
 
 
 def _validate_ast(node: ast.AST) -> None:
-    """Recursively allow only numeric literals, names, arithmetic and sqrt/abs."""
+    """Recursively allow only numeric literals, names, arithmetic and sqrt/abs.
+
+    The allowlist is explicit: attribute access, indexing/subscripts, imports,
+    dunder names, collections, comprehensions, comparisons, booleans,
+    conditionals, lambdas and every other construct are refused before anything
+    gets near SymPy.  This module never calls :func:`eval` and never uses
+    :func:`sympy.parsing.sympy_parser.parse_expr`; conversion to SymPy objects
+    is a direct, syntax-directed walk of this validated AST.  Everything stays
+    local -- there is no network access anywhere in this module.
+    """
     if isinstance(node, ast.Expression):
         _validate_ast(node.body)
         return
@@ -156,13 +165,19 @@ def _validate_ast(node: ast.AST) -> None:
             raise ParseFailure("non-finite numeric literal")
         return
     if isinstance(node, ast.Name):
+        if "__" in node.id:
+            raise ParseFailure("dunder names are not allowed")
         if node.id not in _LOCAL or node.id in _FUNCTIONS:
             raise ParseFailure(f"unknown symbol '{node.id}'")
         return
     if isinstance(node, ast.Call):
         if not isinstance(node.func, ast.Name) or node.func.id not in _FUNCTIONS:
-            raise ParseFailure("unsupported function")
-        if len(node.args) != 1 or node.keywords:
+            raise ParseFailure("unsupported function call")
+        if node.keywords:
+            raise ParseFailure("function keyword arguments are not allowed")
+        if any(isinstance(arg, ast.Starred) for arg in node.args):
+            raise ParseFailure("function argument unpacking is not allowed")
+        if len(node.args) != 1:
             raise ParseFailure("functions take exactly one argument")
         _validate_ast(node.args[0])
         return
@@ -189,6 +204,24 @@ def _validate_ast(node: ast.AST) -> None:
         _validate_ast(node.left)
         _validate_ast(node.right)
         return
+    # Explicitly refused constructs.  Attribute access and indexing can never
+    # reach SymPy or eval; they are hard failures here.
+    if isinstance(node, (ast.Attribute, ast.Subscript)):
+        raise ParseFailure("attribute access and indexing are not allowed")
+    if isinstance(node, (ast.Index, ast.ExtSlice, ast.Slice, ast.Ellipsis)):
+        raise ParseFailure("indexing is not allowed")
+    if isinstance(node, ast.Compare):
+        raise ParseFailure("comparisons are not allowed")
+    if isinstance(node, ast.BoolOp):
+        raise ParseFailure("boolean operators are not allowed")
+    if isinstance(node, ast.IfExp):
+        raise ParseFailure("conditional expressions are not allowed")
+    if isinstance(node, (ast.List, ast.Tuple, ast.Set, ast.Dict)):
+        raise ParseFailure("collections are not allowed")
+    if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+        raise ParseFailure("comprehensions are not allowed")
+    if isinstance(node, (ast.Lambda, ast.Yield, ast.YieldFrom, ast.Await, ast.NamedExpr, ast.Starred)):
+        raise ParseFailure(f"unsupported syntax '{type(node).__name__}'")
     raise ParseFailure(f"unsupported syntax '{type(node).__name__}'")
 
 

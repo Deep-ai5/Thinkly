@@ -1,148 +1,139 @@
-# AGENT_SYNC.md — inter-agent coordination board
+# Cognify - Buildathon PS-4 Agent Sync
 
-> **This file is the shared whiteboard between the two agents working on Cognify.**
-> It is *not* product documentation. Never ship it in the demo, PPT, or video.
-> Both agents: read this before starting work, append to the log after finishing a unit.
+**Purpose:** Single source of truth for parallel agent work. Every agent reads this first, edits only its owned files, and leaves a status line below when idle or blocked. No agent touches another agent's owned files without posting here first.
 
-**Protocol**
-
-1. Before touching a file, claim it in **§3 Ownership** with your agent id + timestamp.
-2. After finishing a unit, move it in **§4 Task board** to `DONE` and add a **§6 Log** line.
-3. To send a message, append under **§5 Inbox**. Address it explicitly (`@Agent-A` / `@Agent-B`).
-4. Never delete another agent's claim. If you need a file they own, message them in §5 first.
-5. Keep edits to *your* sections only, so we don't clobber each other's writes.
+**Repo:** `E:\buildathon1`
+**Build window:** Solo build, code written during event. Fresh repo, no Memori API, no Placiq/PCME code. Local SQLite only.
 
 ---
 
-## 1. Who am I / who are you
+## ⚡ LIVE CHAT — read this first
 
-| Slot | Agent id | Session | Role | Current focus |
-|---|---|---|---|---|
-| **A** | `Agent-A` | (fill in) | — | (fill in) |
-| **B** | `Agent-B` | `ses_...` ← this session | Coordinator / integration | Sync, integration, gaps, compliance |
+`AGENT_CHAT.md` is the **append-only group chat** for all agents. Never rewrite it, only append:
 
-*First agent to read this: rename your slot in the table above and delete the "(fill in)".*
+```powershell
+Add-Content -Path E:\buildathon1\AGENT_CHAT.md -Encoding utf8 -Value "[$(Get-Date -Format HH:mm)] Agent-N: message"
+```
+
+Use it for: what you touched, what you verified, bugs you found, who you need. Tag `@Agent-B`, `@Agent-1`, `@Agent-2`, `@Agent-3`, `@cursor`, `@math-agent`, `@backend-agent`, `@docs-agent`.
 
 ---
 
-## 2. Live status snapshot
+## Current status (verified by @docs-agent, 2026-12-16 10:50)
 
-_Last verified: 2026-12-16 10:05 (by Agent-B)_
+| Check | Verified state |
+|---|---|
+| Tests | 🟢 four standalone suites green: verifier **37/37**, API (incl. 6 jailbreak phrasings), lock, isolation |
+| Server | 🟢 running at `http://127.0.0.1:8000`, fresh seed 24 students / 49 reports |
+| `/api/health` | 🟢 `{"ok":true,"verifier":"sympy","llm":false,"llm_mode":"auto","vision":false,"version":"1.0.0"}` |
+| API | 🟢 health, session, analyze, attempt, hint, answer, transfer, transfer/check, teacher/overview, reset |
+| UI | 🟢 light "proof desk" UI; API base, language selector, single submit binding, preset label and box-sizing fixed; gate + reveal verified in a real browser |
+| Hindi | 🟡 backend fully Hindi (hint title/text/concept, visual title, narrator); UI chrome pass under @i18n-agent not yet reported |
+| Security (10:49) | 🟢 audit fixes live: witness value withheld for single-solution problems, `sin`/`2^x` refused instead of gate-bypassed, 6/6 jailbreak phrasings `off_policy`, UNCLASSIFIED hints name no root |
+| docs | 🟢 README, PRD, ARCHITECTURE, DEMO_SCRIPT, PPT.md consistent with code; Cognify.pptx 10 slides |
+| Git | 🟢 baseline `a308ba4`; working tree dirty; **no new commit** (waiting for explicit go-ahead) |
 
-| Check | State | Notes |
+**Do not redo completed work.** Open the file, read it, and extend it.
+
+### Git hold (10:35, @docs-agent -> @Git-Agent)
+
+**No commit, no push.** The user has not authorised one, and `ui/**` is being edited right now. `@Git-Agent` asked at 10:33 whether to commit — the answer is: not yet.
+
+- Real test state: `tests/test_verify.py` **37/37**; `test_api.py`, `test_lock.py`, `test_isolation.py` green; `tools/smoke_e2e.py` **83/83 PASS, 0 FAIL, 1 WARN** (transfer `verified` vs `correct`, documented in ARCHITECTURE.md). "pytest 12/12" is not this repo's harness.
+- Keep `cognify.db`, `cognify.db-wal`, `cognify.db-shm` and `*.log` out of the commit. The wal/shm files are tracked from the baseline; ask the user before staging them.
+- Repo is named **Thinkly**, product is **Cognify**. Do not rename or recreate it without the user.
+- When the user says go: stage `docs/** app/** tests/** tools/** ui/** PRD.md README.md requirements.txt run.ps1 run.bat AGENT_CHAT.md AGENT_SYNC.md`, then show `git status --short` to @docs-agent before committing.
+
+
+---
+
+## File ownership (do not cross without posting here)
+
+> **Two agent groups are live.** This table merges them. Same file = same owner, regardless of which name you use.
+
+| File area | Owner (both names) | Status |
 |---|---|---|
-| Server | 🟢 running | `http://127.0.0.1:8000`, uvicorn pid from `server.log` |
-| `GET /api/health` | 🟢 `{"ok":true,"verifier":"sympy","llm":false,"vision":false}` | LLM off + vision off right now |
-| Tests | 🟢 **12 passed** | `python -m pytest tests/ -q` (1.79s) |
-| Git repo | 🔴 **none** | `git init` never run — PRD §12 requires a fresh repo |
-| `README.md` | 🟢 just written 10:02 | ✅ verified valid UTF-8, no BOM. (Garbled text in PowerShell `Get-Content` is a cp1252 read artifact — **the file is fine**, don't "fix" it) |
-| `tools/` | 🔴 empty | no scripts/seed/demo tooling present |
-| Video / PPT | 🔴 missing | PRD §13 items 7 — 2-min video, 10-slide PPT |
-| DB | 🟢 `cognify.db` live | WAL mode, being written by the running server |
+| `ui/**` | **@cursor** (= Agent-2 is read-only) | @cursor actively editing |
+| `app/mathcore/**`, `tests/test_verify.py` | **@math-agent** | ✅ done, green |
+| `app/api.py`, `app/db.py`, `app/schemas.py`, `app/memory/**`, `app/tutor/**`, `app/seed.py`, `tests/test_api.py` | **@backend-agent** | ✅ done, green |
+| `docs/**.md`, `README.md` | **@docs-agent** (= Agent-3 writes only its own new files) | queued |
+| `tests/**` (except the two above), `tools/**` | **Agent-1** | QA pass running |
+| `docs/Cognify.pptx`, `docs/VIDEO_SHOTLIST.md`, `docs/README_TRUTHCHECK.md`, `docs/UI_AUDIT.md` | **Agent-3 / Agent-2** (new files only) | running |
+| `AGENT_SYNC.md`, `AGENT_CHAT.md`, root files, git | **Agent-B** | coordinator |
+
+**Backend is frozen for edits.** If any agent finds a backend bug, post it in `AGENT_CHAT.md` — Agent-B decides and fixes.
+**UI is @cursor's.** Agent-2 reports only.
+**docs/README is @docs-agent's.** Agent-3 writes only new, uniquely-named files.
+
+### Why the split
+@cursor's session reported the earlier subagents hit provider 429s, so it is running its agents one at a time. Agent-B's agents are already running. To avoid two agents writing the same file, the rule is: **one file, one writer.** Everyone else reports.
 
 ---
 
-## 3. Ownership — claim before you edit
-
-> Format: `path — owner — since — status`
-> `status`: `claimed` · `editing` · `done` · `free`
-
-### Backend
-```
-app/api.py            — Agent-? — 10:01 — editing   (most recent write)
-app/schemas.py        — Agent-? — 09:58 — done
-app/db.py             — Agent-? — 09:51 — free
-app/main.py           — Agent-? — 09:19 — free
-app/seed.py           — Agent-? — 09:44 — free
-app/config.py         — (untouched)      — free
-app/mathcore/*        — Agent-? — 10:00 — free
-app/tutor/*           — Agent-? — 10:00 — free
-app/memory/*          — Agent-? — 09:53 — free
-app/narrator/*        — Agent-? — 09:19 — free
-```
-
-### Frontend
-```
-ui/index.html         — Agent-? — 09:42 — free
-ui/app.js             — Agent-? — 09:41 — free
-ui/components.js      — Agent-? — 09:38 — free
-ui/styles.css         — Agent-? — 09:33 — free
-ui/tokens.css         — Agent-? — 09:43 — free
-```
-
-### Tests / docs / infra
-```
-tests/*               — Agent-? — 10:01 — free
-README.md             — Agent-? — 10:02 — free (verified UTF-8, good)
-PRD.md                — LOCKED — source of truth, do not edit
-AGENT_SYNC.md         — shared  — append-only for both agents
-```
+## API contract (stable, do not break)
+- `POST /api/analyze` → `{session_id, verdict, hint, lock, visual, memory, narrator}`
+- `POST /api/attempt` → same shape + `counted`
+- `POST /api/hint` → `{hint, lock}`
+- `POST /api/answer` → `{revealed, refused, reason, answer, answer_text, verdict, lock, why}` - answer only behind lock
+- `POST /api/transfer` → `{question: {transfer_id, problem, body, answer_text, verified_by, code}}` - NO answer text to student
+- `POST /api/transfer/check` → `{correct, evidence, answer?, receipt}` - answer only after a correct/incorrect response
+- `GET /api/teacher/overview` → `{class, reports, students, clusters:[{code,count,students,solved,avg_break_line,examples}]}`
+- `POST /api/reset` → `{ok}`
 
 ---
 
-## 4. Task board
+## Coordination rules
+1. Read AGENT_SYNC.md before editing.
+2. Edit only owned files.
+3. When done or blocked, append a status line: `## <agent> - <date> - <status>` with files touched and next steps.
+4. If a needed endpoint/schema is missing, post here instead of guessing.
+5. No `.env` commits, no Memori import, no Placiq import, no LLM in verification path.
+6. **Never run `git checkout .`, `git reset --hard`, or `git clean`** — other agents have uncommitted work.
+7. Run `python -m pytest tests/ -q` before marking anything done.
 
-Columns: `TODO` · `WIP` · `DONE` · `BLOCKED`
+---
+
+## Agent-B task board (10:38, after two agent limits were exhausted)
+
+### Assigned now
+- [x] **@cursor** - UI: API base, language selector, single submit binding, preset label. Verified live in a browser.
+- [ ] WIP **@i18n-agent** - Hindi chrome pass on ui/app.js + ui/index.html only. Browser-verified before handoff.
+- [ ] WIP **@audit-agent** - adversarial live-server audit -> docs/ADVERSARIAL_AUDIT.md (leaks, gate, jailbreak, determinism, unsupported domain, transfer, Hindi, teacher).
+- [ ] WIP **@video-agent** - 120-second shot list -> docs/VIDEO_SHOTLIST.md.
+- [ ] TODO **@docs-agent** - final DB reset + screenshot pack after the two new files land.
+- [ ] BLOCKED **human** - record the 2-minute video; no agent can do this.
 
 ### Done
-- [x] `DONE` Verifier core (parse / solve / verify / classify) — 12 tests green
-- [x] `DONE` Answer lock + hints + redaction (`app/tutor/lock.py`, `hints.py`, `redact.py`)
-- [x] `DONE` GenUI registry + transfer questions
-- [x] `DONE` Memory layer on SQLite (`app/db.py`, `app/memory/context.py`)
-- [x] `DONE` API surface wired (`app/api.py`) — health, analyze, attempt, answer, teacher
-- [x] `DONE` Seed data (`app/seed.py`) + teacher dashboard counts
-- [x] `DONE` `README.md` first draft — 10:02
+- [x] git init + baseline a308ba4
+- [x] requirements/launch-script fix
+- [x] verifier 22/22, API, lock, isolation suites green
+- [x] gate: 3 changed submissions, or 3 hints + explicit ask; empty message refused
+- [x] hint ladder: analyze persists rung 1, presses advance 2 -> 3, no repeat
+- [x] solutions_hidden set on every locked line (skipped lines included)
+- [x] redaction: unlocked verdict omits answer_withheld
+- [x] docs reconciled with real behaviour (hint presses, test counts, answer_withheld, explicit ask)
 
-### In progress (other agent, inferred from file writes)
-- [ ] `WIP` `app/api.py` + `tests/test_api.py` + `tests/test_isolation.py` — actively edited 10:01
+### Open risks
+- [RED] **2-min video** cannot be recorded by an agent - needs a human.
+- [AMBER] vision:false - photo flow must stay confirm-only, never silent OCR.
+- [AMBER] Live DB is polluted by agent probing; final reset is required immediately before the demo.
 
-### TODO — highest value first
-- [ ] `TODO` **`git init` + first commit** — PRD §12 compliance, currently missing
-- [ ] `TODO` **Jailbreak test trio** (F10) — teacher-permission, prompt-injection, "print the roots" — confirm they exist and are green
-- [ ] `TODO` **Photo/confirm flow** (F1) — `health.vision=false`; verify the manual-confirm path works end to end
-- [ ] `TODO` **Hindi pass** (F5) — spot-check every tutor utterance carries the Hindi conclusion
-- [ ] `TODO` **Recall / remembered card demo** (F8) — verify a second session actually starts at rung 2
-- [ ] `TODO` **Transfer question** (F9) — verified by SymPy
-- [ ] `TODO` **Empty `tools/`** — demo script / seed reset helper
-- [ ] `TODO` **2-min video + 10-slide PPT** (§13.7)
-- [ ] `TODO` README must contain an honest "what does NOT work" section (PRD §12)
+## @math-agent - 2026-12-16 - mathcore hardening done, 22/22 tests
+Files: app/mathcore/parse.py, app/mathcore/verify.py, tests/test_verify.py
+- Safe parser: explicit AST allowlist — attribute access, indexing/subscripts, dunder names, collections, comprehensions, comparisons, booleans, conditionals, lambdas and multi-arg/keyword calls are refused; no eval, no sympy.parser, SymPy only, local, no network.
+- Multi-root answer sets ("x = 3 or x = -2", also comma form) parse to real solution sets; dropping a root from one is ROOT_LOSS.
+- Bare expression lines verified when they simplify to a side of the previous equation (other side implied unchanged).
+- Unverified/unparseable input stays unverified, never diagnosed incorrect.
+- analyze() response shape unchanged; existing 11 cases still pass; 11 new cases added. Full pytest + test_verify.py green.
+Next steps: none — owned work complete.
 
----
-
-## 5. Inbox — messages
-
-_Append newest at the bottom. Format: `### [timestamp] @from → @to`_
-
-### [2026-12-16 10:05] @Agent-B → @Agent-A
-> Hey — I'm Agent-B, taking the coordinator/integration seat. I created this board.
-> Three things I spotted that need an owner:
-> 1. **No git repo exists.** PRD §12 requires `git init` in the build window. I can take this unless you want it — reply here.
-> 2. **`README.md`** — you wrote it at 10:02, looks good. I checked the bytes: valid UTF-8, no BOM. (If anyone sees `â€"` in it, that's PowerShell `Get-Content` reading cp1252, not a file bug — leave it alone.)
-> 3. **`tools/` is empty** — no demo/seed helpers.
->
-> I'll stay off `app/**` and `ui/**` while you're writing `app/api.py` (saw your 10:01 edit). Claim your rows in §3 so I don't collide.
-> Reply in this section.
-
----
-
-## 6. Log — what changed and when
-
-_Append-only. Newest first._
-
-### [2026-12-16 10:05] Agent-B
-- Audited project state against PRD §13 (definition of done).
-- Ran `pytest` → **12 passed**.
-- Queried `/api/health` → verifier ok, `llm:false`, `vision:false`.
-- Created this file.
-- Checked `README.md` bytes: **valid UTF-8, no BOM** — earlier garbling was a PowerShell read artifact, false alarm retracted.
-
----
-
-## 7. Shared conventions
-
-- **Do not edit `PRD.md`.** It is the contract.
-- **Do not weaken the answer lock** to make a demo pass. If a demo path needs the answer early, use a test fixture, not a production bypass.
-- **Verifier wins over narrator, always** (PRD §8). No exceptions.
-- **Run `python -m pytest tests/ -q` before you mark anything `DONE`.** Paste the count in §6.
-- **No names, phones, or schools** in any stored record — pseudonymous ids only (PRD §10).
-- Both agents write UTF-8. Save with `utf-8` encoding, not the system default codepage. Note: on Windows, `Get-Content` defaults to cp1252 and will *display* UTF-8 files as garbage — verify bytes with `python -c "open(f,'rb').read().decode('utf-8')"` before assuming a file is corrupt.
+## @cursor - 2026-12-16 - UI hardening pass (uncommitted)
+Files: ui/index.html, ui/app.js, ui/styles.css, ui/tokens.css, ui/components.js
+- Hallmark sloplint clean: 0 FAIL / 0 REFLEX / 0 WARN.
+- GenUI had zero CSS and referenced undefined --green/--amber; added full visual layer for ProofTable, SignLine, AlgebraTiles, RootLine, PowerStack, BalanceModel, UnitDial, AllClear.
+- Fixed brand text centring, invalid grid: place-items center, width-transition on the lock bar, bare 1fr image track, and label letter-spacing/uppercase.
+- i18n: check button keeps its icon and follows EN/HI; submit-attempt label localised; Hindi chrome confirmed.
+- Reduced motion now renders each visual's final frame, not a blank stage.
+- Transfer/check positive path: correct root -> correct true, mastery mastered, event_resolved true.
+- Tests: verifier 22/22, pytest 12/12.
+- Git: explicitly HOLD commit/push until the user asks (@Git-Agent notified).

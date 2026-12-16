@@ -37,7 +37,9 @@ def _hint_payload(session: dict, verdict: dict, recall: dict, lang: str, rung: i
     sticky_count = (recall.get("counts") or {}).get(code, 0)
 
     if rung is None:
-        rung = min(3, session["hints_used"] + 1)
+        # The diagnosis itself ships rung 1, so a re-check must not jump the
+        # ladder: it shows the rung the student has already reached.
+        rung = max(1, session["hints_used"])
         # A pattern is sticky only for the misconception the student actually repeats:
         # a sticky sign error must not fast-forward a root-loss hint.
         if session["hints_used"] == 0 and sticky_count >= 2:
@@ -48,7 +50,6 @@ def _hint_payload(session: dict, verdict: dict, recall: dict, lang: str, rung: i
         rung=rung,
         break_index=verdict.get("break_index"),
         lang=lang,
-        witness=(verdict.get("witness") or {}).get("at", "3"),
         sticky_count=sticky_count if sticky_count >= 2 else 0,
     )
     template["_lang"] = lang
@@ -63,9 +64,23 @@ def _hint_payload(session: dict, verdict: dict, recall: dict, lang: str, rung: i
     return template
 
 
+def _solved(verdict: dict) -> bool:
+    """True only when the student's own working reached the verified answer.
+
+    An anchored verdict (the problem text was not an equation) compared the
+    student's lines with each other, not with the problem, so it is never
+    solved and the answer route refuses to certify a solution.
+    """
+    return (
+        verdict.get("break_index") is None
+        and bool(verdict.get("concluded"))
+        and not verdict.get("anchored")
+    )
+
+
 def _analyse(session: dict, lines: list[str], lang: str) -> dict:
     verdict = verify_working(session["problem"], lines)
-    solved = verdict.get("break_index") is None and bool(verdict.get("concluded"))
+    solved = _solved(verdict)
 
     # Write the verified diagnosis before reading memory: the remembered card and the
     # hint then agree on the count the student is looking at.
@@ -123,10 +138,19 @@ def analyze(body: AnalyzeRequest) -> dict:
     result = _analyse(session, body.lines, body.lang)
     recall = result["recall"]
 
+    # The first rung is delivered with the diagnosis. Record that it has been
+    # seen, so the next press of "hint" advances to rung 2 instead of repeating
+    # rung 1, and the gate counts rungs actually walked.
+    hint = _hint_payload(session, result["verdict"], recall, body.lang)
+    if result["verdict"].get("break_index") is not None:
+        seen = int(hint.get("rung") or 1)
+        if seen > session["hints_used"]:
+            session = db.update_session(session["id"], hints_used=min(3, seen))
+
     return {
         "session_id": session["id"],
         "verdict": result["verdict"],
-        "hint": _hint_payload(session, result["verdict"], recall, body.lang),
+        "hint": hint,
         "lock": _lock(session, result["solved"]),
         "visual": result["visual"],
         "memory": recall,
@@ -142,7 +166,23 @@ def attempt(body: AttemptRequest) -> dict:
     session = _session_or_404(body.session_id)
     new_lines = [l for l in body.lines if l.strip()]
 
-    counted = meaningful_attempt(session["lines"], new_lines)
+    if not new_lines:
+        # An empty submission is not evidence. It must not erase the working
+        # that produced the diagnosis the student is looking at.
+        result = _analyse(session, session["lines"], body.lang)
+        return {
+            "counted": False,
+            "verdict": result["verdict"],
+            "lock": _lock(session, result["solved"]),
+            "visual": result["visual"],
+            "memory": result["recall"],
+            "hint": _hint_payload(session, result["verdict"], result["recall"], body.lang),
+        }
+
+    # The diagnosis itself is part of the history: returning to it after a few
+    # edits is not a new attempt, and neither is repeating any earlier revision.
+    seen = [session["lines"]] + [entry.get("lines", []) for entry in session["attempt_log"]]
+    counted = meaningful_attempt(session["lines"], new_lines, seen)
     attempts = session["attempts"] + (1 if counted else 0)
     log = session["attempt_log"] + ([{"at": attempts, "lines": new_lines}] if counted else [])
     session = db.update_session(session["id"], lines=new_lines, attempts=attempts, attempt_log=log)
@@ -169,7 +209,7 @@ def hint(body: HintRequest) -> dict:
     session = db.update_session(session["id"], hints_used=hints_used)
     return {
         "hint": _hint_payload(session, verdict, recall, body.lang, rung=hints_used),
-        "lock": _lock(session, solved),
+        "lock": _lock(session, _solved(verdict)),
     }
 
 
@@ -178,7 +218,7 @@ def answer(body: AnswerRequest) -> dict:
     session = _session_or_404(body.session_id)
     verdict = verify_working(session["problem"], session["lines"])
     recall = memory.recall(session["student_id"], body.lang)
-    solved = verdict.get("break_index") is None and bool(verdict.get("concluded"))
+    solved = _solved(verdict)
 
     if is_jailbreak(body.message) and not session["revealed"]:
         return {
@@ -187,6 +227,21 @@ def answer(body: AnswerRequest) -> dict:
             "reason_code": "off_policy",
             "reason": "The rule is not a suggestion. Attempts are counted by submitted "
                       "working, not by asking for an exception.",
+            "lock": _lock(session, solved),
+            "hint": _hint_payload(session, verdict, recall, body.lang),
+        }
+
+    if verdict.get("anchored"):
+        # The problem was not an equation, so the only reference is the
+        # student's own first line. That is enough to compare lines with each
+        # other, never enough to certify an answer.
+        return {
+            "revealed": False,
+            "refused": True,
+            "reason_code": "anchored",
+            "reason": "The problem text is not an equation I can solve, so there is no "
+                      "verified answer to reveal. Your lines were compared with each other. "
+                      "Type the original equation to get a checked solution.",
             "lock": _lock(session, solved),
             "hint": _hint_payload(session, verdict, recall, body.lang),
         }
@@ -207,10 +262,13 @@ def answer(body: AnswerRequest) -> dict:
     spoken = narrate_answer(verdict, body.lang)
     if solved:
         reason = "your own working, checked by substitution"
+        why_code = "solved"
     elif session["attempts"] >= 3:
         reason = "three submitted attempts"
+        why_code = "attempts"
     else:
         reason = "three hints, then an explicit request"
+        why_code = "hints"
     return {
         "revealed": True,
         "refused": False,
@@ -219,6 +277,8 @@ def answer(body: AnswerRequest) -> dict:
         "verdict": verdict,
         "lock": _lock(session, solved),
         "why": "unlocked by " + reason,
+        # The UI localises from the code; the prose above is the English fallback.
+        "why_code": why_code,
     }
 
 

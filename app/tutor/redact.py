@@ -37,9 +37,11 @@ def redact(verdict: dict, unlocked: bool = False) -> dict:
     out["answer_withheld"] = True
 
     for line in out.get("lines") or []:
-        had = bool(line.get("solutions"))
         line["solutions"] = None
-        line["solutions_hidden"] = had
+        # Every visible line is inside the boundary, whether or not this
+        # particular line produced a set (skipped lines do not). The UI reads
+        # the flag to print "withheld"; a missing flag would read as "shown".
+        line["solutions_hidden"] = True
 
     witness = out.get("witness")
     if witness:
@@ -47,5 +49,19 @@ def redact(verdict: dict, unlocked: bool = False) -> dict:
         witness["current_count"] = len(witness.get("current_solutions") or [])
         witness["previous_solutions"] = None
         witness["current_solutions"] = None
+        # A substitution witness is a value from the previous line's solution
+        # set. When the answer has only one element that value *is* the whole
+        # answer, so the number and the substituted sides are withheld and the
+        # UI keeps only the holds / does-not-hold booleans. With two or more
+        # solutions the witness is one counterexample, not the set; it stays,
+        # because a proof a student can check on paper is the product.
+        if len(verdict.get("anchor_solutions") or []) <= 1:
+            witness["at"] = None
+            witness["withheld"] = True
+            for side in ("previous", "current"):
+                cell = witness.get(side)
+                if isinstance(cell, dict):
+                    cell["lhs"] = None
+                    cell["rhs"] = None
 
     return out

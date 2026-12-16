@@ -103,12 +103,39 @@ const svgEl = (tag, attrs = {}) => {
   return node;
 };
 
+function anim(node, frames, options) {
+  if (!node || reduced() || typeof node.animate !== "function") return null;
+  return node.animate(frames, options);
+}
+
 function timeline(frames, total = 6000) {
-  const timers = [];
-  if (reduced()) return () => {};
-  frames.forEach(([at, fn]) => timers.push(setTimeout(fn, at)));
-  timers.push(setTimeout(() => {}, total));
-  return () => timers.forEach(clearTimeout);
+  if (reduced()) {
+    frames.forEach(([, fn]) => fn());
+    return () => {};
+  }
+  let elapsed = 0;
+  let last = performance.now();
+  let paused = false;
+  const fired = new Set();
+  const id = setInterval(() => {
+    const now = performance.now();
+    if (!paused) elapsed += now - last;
+    last = now;
+    frames.forEach(([at, fn], i) => {
+      if (elapsed >= at && !fired.has(i)) {
+        fired.add(i);
+        fn();
+      }
+    });
+    if (elapsed >= total) clearInterval(id);
+  }, 60);
+  const cleanup = () => clearInterval(id);
+  cleanup.pause = () => { paused = true; };
+  cleanup.resume = () => { paused = false; };
+  cleanup.toggle = () => { paused = !paused; return paused; };
+  cleanup.paused = () => paused;
+  cleanup.total = total;
+  return cleanup;
 }
 
 /* ------------------------------------------------------------- proof table */
@@ -127,7 +154,7 @@ function proofTable(spec, mount) {
   });
   mount.appendChild(table);
   return timeline(rows.map((_, i) => [i * 160, () => {
-    table.children[i].animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+    anim(table.children[i], [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
       { duration: 320, easing: "ease-out", fill: "forwards" });
   }]), rows.length * 160 + 400);
 }
@@ -164,9 +191,9 @@ function signLine(spec, mount) {
       note.textContent = L(spec, "signCross");
     }],
     [900, () => {
-      chip.animate([
+      anim(chip, [
         { transform: "translate(0px, 0px) rotate(0deg)", opacity: 1 },
-        { transform: "translate(190px, -34px) rotate(5deg)", opacity: 1 },
+        { transform: "translate(150px, -10px) rotate(4deg)", opacity: 1 },
       ], { duration: 1000, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
     }],
     [1950, () => {
@@ -177,14 +204,14 @@ function signLine(spec, mount) {
     [2900, () => {
       note.textContent = L(spec, "signWrong");
       wrong.textContent = "✗  " + curr;
-      wrong.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: "forwards" });
+      anim(wrong, [{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: "forwards" });
     }],
     [3900, () => {
       note.textContent = L(spec, "signRight");
       right.textContent = spec.props.witness
         ? L(spec, "signWitness", spec.props.witness)
         : L(spec, "signGeneric");
-      right.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: "forwards" });
+      anim(right, [{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: "forwards" });
     }],
   ]);
 }
@@ -222,7 +249,7 @@ function algebraTiles(spec, mount) {
   return timeline([
     [300, () => {
       note.textContent = L(spec, "tileFirst");
-      r1.animate([{ transform: "scale(.9)", opacity: .4 }, { transform: "scale(1)", opacity: 1 }],
+      anim(r1, [{ transform: "scale(.9)", opacity: .4 }, { transform: "scale(1)", opacity: 1 }],
         { duration: 600, fill: "forwards" });
     }],
     [1300, () => {
@@ -230,7 +257,7 @@ function algebraTiles(spec, mount) {
       r2.classList.remove("missed");
       r2.classList.add("filled");
       r2.textContent = (expected.split("+")[1] || expected).trim();
-      r2.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }],
+      anim(r2, [{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }],
         { duration: 600, fill: "forwards" });
     }],
     [3000, () => {
@@ -253,8 +280,7 @@ function rootLine(spec, mount) {
   const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, class: "gv-svg" });
 
   svg.appendChild(svgEl("line", {
-    x1: pad, y1: 58, x2: width - pad, y2: 58,
-    stroke: "rgba(255,255,255,.22)", "stroke-width": 1.5,
+    x1: pad, y1: 58, x2: width - pad, y2: 58, class: "root-axis",
   }));
 
   const step = (width - pad * 2) / Math.max(1, before);
@@ -262,10 +288,9 @@ function rootLine(spec, mount) {
   for (let i = 0; i < before; i += 1) {
     const cx = pad + step * i + step / 2;
     const g = svgEl("g", {});
-    const c = svgEl("circle", { cx, cy: 58, r: 7, fill: "var(--green)" });
+    const c = svgEl("circle", { cx, cy: 58, r: 7, class: "root-dot" });
     const t = svgEl("text", {
-      x: cx, y: 88, "text-anchor": "middle",
-      fill: "rgba(255,255,255,.75)", "font-size": 12,
+      x: cx, y: 88, "text-anchor": "middle", class: "root-label",
     });
     t.textContent = L(spec, "root");
     g.append(c, t);
@@ -321,8 +346,8 @@ function powerStack(spec, mount) {
 
   return timeline([
     [600, () => {
-      c1.animate([{ transform: "translateY(0)" }, { transform: "translateY(-14px)" }], { duration: 600, fill: "forwards" });
-      c2.animate([{ transform: "translateY(0)" }, { transform: "translateY(-14px)" }], { duration: 600, fill: "forwards" });
+      anim(c1, [{ transform: "translateY(0)" }, { transform: "translateY(-14px)" }], { duration: 600, fill: "forwards" });
+      anim(c2, [{ transform: "translateY(0)" }, { transform: "translateY(-14px)" }], { duration: 600, fill: "forwards" });
       note.textContent = L(spec, "powerMult");
     }],
     [1500, () => {
@@ -354,7 +379,7 @@ function balanceModel(spec, mount) {
 
   return timeline([
     [600, () => {
-      beam.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-9deg)" }],
+      anim(beam, [{ transform: "rotate(0deg)" }, { transform: "rotate(-9deg)" }],
         { duration: 900, easing: "cubic-bezier(.34,1.4,.64,1)", fill: "forwards" });
       note.textContent = L(spec, "balanceTip");
     }],
@@ -368,10 +393,10 @@ function unitDial(spec, mount) {
   mount.appendChild(el("div", "gv-caption", spec.caption));
   const stage = el("div", "gv-stage dial-stage");
   const svg = svgEl("svg", { viewBox: "0 0 160 160", class: "gv-svg dial" });
-  svg.appendChild(svgEl("circle", { cx: 80, cy: 80, r: 62, fill: "none", stroke: "rgba(255,255,255,.14)", "stroke-width": 10 }));
-  const needle = svgEl("line", { x1: 80, y1: 80, x2: 80, y2: 30, stroke: "var(--amber)", "stroke-width": 4, "stroke-linecap": "round" });
+  svg.appendChild(svgEl("circle", { cx: 80, cy: 80, r: 62, class: "dial-track" }));
+  const needle = svgEl("line", { x1: 80, y1: 80, x2: 80, y2: 30, class: "dial-needle" });
   svg.appendChild(needle);
-  svg.appendChild(svgEl("circle", { cx: 80, cy: 80, r: 5, fill: "var(--amber)" }));
+  svg.appendChild(svgEl("circle", { cx: 80, cy: 80, r: 5, class: "dial-hub" }));
   stage.appendChild(svg);
   const note = el("div", "gv-note", L(spec, "dialUnit"));
   stage.appendChild(note);
@@ -379,7 +404,7 @@ function unitDial(spec, mount) {
 
   return timeline([
     [600, () => {
-      needle.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(216deg)" }],
+      anim(needle, [{ transform: "rotate(0deg)" }, { transform: "rotate(216deg)" }],
         { duration: 1100, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards", transformOrigin: "80px 80px" });
       note.textContent = L(spec, "dialNote");
     }],
@@ -403,7 +428,7 @@ function allClear(spec, mount) {
 
   return timeline([
     [200, () => {
-      seal.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }],
+      anim(seal, [{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }],
         { duration: 500, easing: "cubic-bezier(.34,1.4,.64,1)", fill: "forwards" });
     }],
   ], 1200);

@@ -16,7 +16,7 @@ if (-not $python) {
 }
 
 # Only install when a dependency is actually missing, so the demo never needs the network.
-python -c "import fastapi, sympy, uvicorn, multipart" 2>$null
+python -c "import fastapi, sympy, uvicorn" 2>$null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Installing dependencies..." -ForegroundColor Yellow
     python -m pip install -r requirements.txt
