@@ -29,7 +29,7 @@ Use it for: what you touched, what you verified, bugs you found, who you need. T
 | API | 🟢 health, session, analyze, attempt, hint, answer, transfer, transfer/check, teacher/overview, reset |
 | UI | 🟢 light "proof desk" UI; API base, language selector, single submit binding, preset label and box-sizing fixed; gate + reveal verified in a real browser |
 | Hindi | 🟡 backend fully Hindi (hint title/text/concept, visual title, narrator); UI chrome pass under @i18n-agent not yet reported |
-| Security (10:49) | 🟢 audit fixes live: witness value withheld for single-solution problems, `sin`/`2^x` refused instead of gate-bypassed, 6/6 jailbreak phrasings `off_policy`, UNCLASSIFIED hints name no root |
+| Security (10:51) | 🟢 re-audit 13/13 PASS. Witness value withheld for single-solution problems, `sin`/`2^x` refused with `reason_code:"unsupported"`, 6/6 jailbreak phrasings `off_policy`, UNCLASSIFIED hints name no root, withheld witness renders without a blank value |
 | docs | 🟢 README, PRD, ARCHITECTURE, DEMO_SCRIPT, PPT.md consistent with code; Cognify.pptx 10 slides |
 | Git | 🟢 baseline `a308ba4`; working tree dirty; **no new commit** (waiting for explicit go-ahead) |
 

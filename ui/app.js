@@ -443,25 +443,38 @@ function renderWitness(verdict) {
 
   const ok = w.current && w.current.holds === true;
   const holdsWord = (value) => (value ? tx("holds", "सही निकलता है") : tx("fails", "विफल"));
+  // For a single-solution problem the witness value *is* the answer, so the
+  // server sends the verdict of the substitution but not the number or the two
+  // sides. Render the proof of the substitution without the value.
+  const withheld = w.withheld === true || !w.at;
+  const title = withheld
+    ? tx("Proof by substitution", "प्रतिस्थापन से प्रमाण")
+    : tx(`Proof by substitution at x = ${w.at}`, `x = ${w.at} पर प्रतिस्थापन से प्रमाण`);
+  const side = (value) => (withheld
+    ? ""
+    : `<code>${escapeHtml(value ? value.lhs : "")} = ${escapeHtml(value ? value.rhs : "")}</code>`);
+  const hiddenNote = withheld
+    ? `${tx("the value is part of the answer, so it stays hidden", "वह मान उत्तर का हिस्सा है, इसलिए छिपा है")} | `
+    : "";
   mount.innerHTML = `
     <div class="witness-head">
-      <span class="witness-title">${tx(`Proof by substitution at x = ${escapeHtml(w.at)}`, `x = ${escapeHtml(w.at)} पर प्रतिस्थापन से प्रमाण`)}</span>
+      <span class="witness-title">${title}</span>
       <span class="pill ${verdict.code === "UNCLASSIFIED" ? "unverified" : "breaks"}">${escapeHtml(state.lang === "hi" ? codeLabel(verdict.code) : (verdict.code_label || verdict.code))}</span>
     </div>
     <div class="witness-grid">
       <div class="witness-cell good">
         <span class="label">${tx("previous line", "पिछली पंक्ति")}</span>
-        <code>${escapeHtml(w.previous ? w.previous.lhs : "")} = ${escapeHtml(w.previous ? w.previous.rhs : "")}</code>
+        ${side(w.previous)}
         <span class="verdict">${holdsWord(w.previous && w.previous.holds)}</span>
       </div>
       <div class="witness-cell ${ok ? "good" : "bad"}">
         <span class="label">${tx("this line", "यह पंक्ति")}</span>
-        <code>${escapeHtml(w.current ? w.current.lhs : "")} = ${escapeHtml(w.current ? w.current.rhs : "")}</code>
+        ${side(w.current)}
         <span class="verdict">${ok ? holdsWord(true) : tx("does not hold", "नहीं निभता")}</span>
       </div>
     </div>
     <p class="witness-note">
-      ${escapeHtml(state.lang === "hi" ? (EVIDENCE_HI[verdict.code] || "ये दो पंक्तियाँ समतुल्य नहीं हैं") : (w.evidence || ""))} | ${tx("confidence", "विश्वास")} ${(verdict.confidence * 100).toFixed(0)}%
+      ${hiddenNote}${escapeHtml(state.lang === "hi" ? (EVIDENCE_HI[verdict.code] || "ये दो पंक्तियाँ समतुल्य नहीं हैं") : (w.evidence || ""))} | ${tx("confidence", "विश्वास")} ${(verdict.confidence * 100).toFixed(0)}%
     </p>`;
 }
 
@@ -600,6 +613,12 @@ function refusalCopy(payload) {
   }
   if (payload.reason_code === "gate") {
     return "अभी नहीं। एक सुधरी हुई पंक्ति जमा करें, या तीनों संकेत देखकर साफ़ मांग कीजिए।";
+  }
+  if (payload.reason_code === "unsupported") {
+    return "यह प्रश्न उस रूप में नहीं है जिसे मैं सत्यापित कर सकता हूँ - त्रिकोणमिति, लघुगणक और चर घात अभी समर्थित नहीं हैं। रैखिक, द्विघात और बहुपद समीकरण ठीक चलते हैं।";
+  }
+  if (payload.reason_code === "anchored") {
+    return "प्रश्न का पाठ ऐसा समीकरण नहीं है जिसे मैं हल कर सकूँ, इसलिए सत्यापित उत्तर नहीं है। आपकी पंक्तियाँ आपस में जाँची गई हैं। मूल समीकरण टाइप कीजिए।";
   }
   return payload.reason || "";
 }

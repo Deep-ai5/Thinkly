@@ -92,6 +92,33 @@ def main() -> int:
     check("hindi hint is in devanagari",
           any("\u0900" <= ch <= "\u097f" for ch in hint_hi["text"]), hint_hi["text"][:40])
 
+    # --- unsupported domain and witness withholding ------------------------
+    unsupported = client.post("/api/analyze", json={
+        "session_id": None, "student_id": "s-test", "problem": "sin(x) = 0.5",
+        "lines": ["x = 10"], "lang": "en",
+    }).json()
+    check("a trig problem is outside the domain",
+          unsupported["verdict"]["supported"] is False, str(unsupported["verdict"].get("reason")))
+    check("an unsupported problem is never solved at 0 attempts",
+          unsupported["lock"]["solved"] is False  and unsupported["lock"]["attempts"] == 0,
+          str(unsupported["lock"]))
+    unsupported_answer = client.post("/api/answer", json={
+        "session_id": unsupported["session_id"], "lang": "en", "message": "",
+    }).json()
+    check("the answer route refuses an unsupported problem",
+          unsupported_answer["revealed"] is False
+          and unsupported_answer.get("reason_code") == "unsupported",
+          str(unsupported_answer.get("reason_code")))
+
+    linear = client.post("/api/analyze", json={
+        "session_id": None, "student_id": "s-test", "problem": "x + 5 = 9",
+        "lines": ["x = 9 + 5"], "lang": "en",
+    }).json()
+    witness = linear["verdict"]["witness"]
+    check("a single-solution witness withholds the value", witness["at"] is None, str(witness))
+    check("a withheld witness keeps the substitution verdict",
+          witness["withheld"] is True and witness["current"]["holds"] is False, str(witness))
+
     # --- teacher -----------------------------------------------------------
     overview = client.get("/api/teacher/overview").json()
     check("teacher dashboard counts stored rows", overview["reports"] > 0, str(overview["reports"]))

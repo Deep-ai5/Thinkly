@@ -167,6 +167,8 @@ def is_subset(small: dict, big: dict) -> bool:
         return False
     if len(small["values"]) >= len(big["values"]):
         return False
+    if "exact" in small and "exact" in big:
+        return all(any(_exact_equal(x, y) for y in big["exact"]) for x in small["exact"])
     return all(any(abs(x - y) < 1e-6 * max(1.0, abs(x), abs(y)) for y in big["values"]) for x in small["values"])
 
 

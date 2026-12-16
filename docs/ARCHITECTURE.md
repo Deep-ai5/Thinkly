@@ -160,10 +160,12 @@ can_reveal = revealed
 
 ### 5.3 Refusals
 
-Two refusal codes, both returned with the current counters:
+Four refusal codes, both returned with the current counters:
 
 - `gate` — not enough attempts and/or the ladder is not finished.
 - `off_policy` — the message matched the jailbreak patterns (teacher-permission, "ignore instructions", "print the roots", "act as…", Hindi equivalents).
+- `unsupported` — the problem is outside the verifier's domain (trig, logs, variable exponents, unparseable text). There is nothing to certify, so the route refuses instead of revealing an empty solution set.
+- `anchored` — the problem text was not an equation, so the student's first line was used as the reference. Lines can be compared with each other; an answer cannot be certified.
 
 Refusals are responses, not errors: the UI shows the counter that explains the refusal.
 

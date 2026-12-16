@@ -231,6 +231,21 @@ def answer(body: AnswerRequest) -> dict:
             "hint": _hint_payload(session, verdict, recall, body.lang),
         }
 
+    if not verdict.get("supported"):
+        # Nothing was verified, so there is no answer to certify. Revealing an
+        # empty set with "verified solution" prose would be worse than refusing.
+        note = verdict.get("reason") or "it is outside what I can check"
+        return {
+            "revealed": False,
+            "refused": True,
+            "reason_code": "unsupported",
+            "reason": f"I can only verify this if the problem is an equation I can solve, "
+                      f"and {note}. Linear, quadratic and polynomial equations over the "
+                      f"reals work; trig, logs and variable exponents do not yet.",
+            "lock": _lock(session, solved),
+            "hint": _hint_payload(session, verdict, recall, body.lang),
+        }
+
     if verdict.get("anchored"):
         # The problem was not an equation, so the only reference is the
         # student's own first line. That is enough to compare lines with each
