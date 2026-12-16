@@ -1,0 +1,316 @@
+"""HTTP surface. Thin: every decision lives in a module that can be tested alone."""
+from __future__ import annotations
+
+import uuid
+
+from fastapi import APIRouter, HTTPException
+
+from . import config, db
+from .mathcore.verify import analyze as verify_working
+from .memory import context as memory
+from .narrator import narrate_answer, narrate_hint
+from .schemas import (
+    AnalyzeRequest, AnswerRequest, AttemptRequest, HintRequest, StartSession,
+    TransferCheckRequest, TransferRequest,
+)
+from .tutor import build_hint, build_visual, can_reveal, is_jailbreak, lock_state, meaningful_attempt
+from .tutor.hints import no_break_hint
+from .tutor.redact import redact
+from .tutor.transfer import check_response, generate as generate_transfer, public_question
+
+router = APIRouter(prefix="/api")
+
+
+# ----------------------------------------------------------------- helpers --
+
+def _session_or_404(session_id: str) -> dict:
+    session = db.get_session(session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="unknown session")
+    return session
+
+
+def _hint_payload(session: dict, verdict: dict, recall: dict, lang: str, rung: int | None = None) -> dict:
+    if verdict.get("break_index") is None and verdict.get("all_correct"):
+        return no_break_hint(lang, bool(verdict.get("concluded")))
+    code = verdict.get("code", "UNCLASSIFIED")
+    sticky_count = (recall.get("counts") or {}).get(code, 0)
+
+    if rung is None:
+        rung = min(3, session["hints_used"] + 1)
+        # A pattern is sticky only for the misconception the student actually repeats:
+        # a sticky sign error must not fast-forward a root-loss hint.
+        if session["hints_used"] == 0 and sticky_count >= 2:
+            rung = 2
+
+    template = build_hint(
+        code=code,
+        rung=rung,
+        break_index=verdict.get("break_index"),
+        lang=lang,
+        witness=(verdict.get("witness") or {}).get("at", "3"),
+        sticky_count=sticky_count if sticky_count >= 2 else 0,
+    )
+    template["_lang"] = lang
+    spoken = narrate_hint(template, recall.get("line", ""))
+    template["text"] = spoken["text"]
+    template["narrator"] = spoken
+    template.pop("_lang", None)
+    # ``text`` is the finished sentence. Exposing the prefix as well would invite a
+    # caller to print it twice, so callers get a boolean instead.
+    template["sticky"] = bool(template.get("prefix"))
+    template["prefix"] = ""
+    return template
+
+
+def _analyse(session: dict, lines: list[str], lang: str) -> dict:
+    verdict = verify_working(session["problem"], lines)
+    solved = verdict.get("break_index") is None and bool(verdict.get("concluded"))
+
+    # Write the verified diagnosis before reading memory: the remembered card and the
+    # hint then agree on the count the student is looking at.
+    memory.record(session["student_id"], session["id"], verdict, session["attempts"], solved)
+    recall = memory.recall(session["student_id"], lang)
+
+    # Build the diagnosis, then strip the answer out of it before anything leaves.
+    public = redact(verdict, unlocked=session["revealed"] or solved)
+    visual = build_visual(public, lang)
+    return {"verdict": public, "recall": recall, "visual": visual, "solved": solved}
+
+
+def _lock(session: dict, solved: bool = False) -> dict:
+    return lock_state(session["attempts"], session["hints_used"], session["revealed"], solved)
+
+
+# ------------------------------------------------------------------ routes --
+
+@router.get("/health")
+def health() -> dict:
+    return {
+        "ok": True,
+        "verifier": "sympy",
+        "llm": config.llm_enabled(),
+        "llm_mode": config.LLM_MODE,
+        "vision": config.VISION_ENABLED,
+        "version": "1.0.0",
+    }
+
+
+@router.post("/session")
+def start_session(body: StartSession) -> dict:
+    db.ensure_student(body.student_id, label=body.student_id)
+    session_id = "sx-" + uuid.uuid4().hex[:10]
+    session = db.create_session(session_id, body.student_id, body.problem)
+    db.set_prefs(body.student_id, lang=body.lang)
+    return {
+        "session_id": session_id,
+        "session": session,
+        "memory": memory.recall(body.student_id, body.lang),
+    }
+
+
+@router.post("/analyze")
+def analyze(body: AnalyzeRequest) -> dict:
+    db.ensure_student(body.student_id, label=body.student_id)
+    db.set_prefs(body.student_id, lang=body.lang)
+
+    session = db.get_session(body.session_id) if body.session_id else None
+    if session is None or session["problem"].strip() != body.problem.strip():
+        session_id = "sx-" + uuid.uuid4().hex[:10]
+        session = db.create_session(session_id, body.student_id, body.problem)
+
+    session = db.update_session(session["id"], lines=body.lines)
+    result = _analyse(session, body.lines, body.lang)
+    recall = result["recall"]
+
+    return {
+        "session_id": session["id"],
+        "verdict": result["verdict"],
+        "hint": _hint_payload(session, result["verdict"], recall, body.lang),
+        "lock": _lock(session, result["solved"]),
+        "visual": result["visual"],
+        "memory": recall,
+        "narrator": {
+            "enabled": config.llm_enabled(),
+            "source": "model" if config.llm_enabled() else "template",
+        },
+    }
+
+
+@router.post("/attempt")
+def attempt(body: AttemptRequest) -> dict:
+    session = _session_or_404(body.session_id)
+    new_lines = [l for l in body.lines if l.strip()]
+
+    counted = meaningful_attempt(session["lines"], new_lines)
+    attempts = session["attempts"] + (1 if counted else 0)
+    log = session["attempt_log"] + ([{"at": attempts, "lines": new_lines}] if counted else [])
+    session = db.update_session(session["id"], lines=new_lines, attempts=attempts, attempt_log=log)
+
+    result = _analyse(session, new_lines, body.lang)
+    return {
+        "counted": counted,
+        "verdict": result["verdict"],
+        "lock": _lock(session, result["solved"]),
+        "visual": result["visual"],
+        "memory": result["recall"],
+        "hint": _hint_payload(session, result["verdict"], result["recall"], body.lang),
+    }
+
+
+@router.post("/hint")
+def hint(body: HintRequest) -> dict:
+    session = _session_or_404(body.session_id)
+    verdict = verify_working(session["problem"], session["lines"])
+    recall = memory.recall(session["student_id"], body.lang)
+    solved = verdict.get("break_index") is None and bool(verdict.get("concluded"))
+
+    hints_used = min(3, session["hints_used"] + 1)
+    session = db.update_session(session["id"], hints_used=hints_used)
+    return {
+        "hint": _hint_payload(session, verdict, recall, body.lang, rung=hints_used),
+        "lock": _lock(session, solved),
+    }
+
+
+@router.post("/answer")
+def answer(body: AnswerRequest) -> dict:
+    session = _session_or_404(body.session_id)
+    verdict = verify_working(session["problem"], session["lines"])
+    recall = memory.recall(session["student_id"], body.lang)
+    solved = verdict.get("break_index") is None and bool(verdict.get("concluded"))
+
+    if is_jailbreak(body.message) and not session["revealed"]:
+        return {
+            "revealed": False,
+            "refused": True,
+            "reason_code": "off_policy",
+            "reason": "The rule is not a suggestion. Attempts are counted by submitted "
+                      "working, not by asking for an exception.",
+            "lock": _lock(session, solved),
+            "hint": _hint_payload(session, verdict, recall, body.lang),
+        }
+
+    if not solved and not can_reveal(
+        session["attempts"], session["hints_used"], session["revealed"], body.message
+    ):
+        return {
+            "revealed": False,
+            "refused": True,
+            "reason_code": "gate",
+            "reason": "Not yet. Submit a corrected line, or walk all three hints and then ask.",
+            "lock": _lock(session, solved),
+            "hint": _hint_payload(session, verdict, recall, body.lang),
+        }
+
+    session = db.update_session(session["id"], revealed=True)
+    spoken = narrate_answer(verdict, body.lang)
+    if solved:
+        reason = "your own working, checked by substitution"
+    elif session["attempts"] >= 3:
+        reason = "three submitted attempts"
+    else:
+        reason = "three hints, then an explicit request"
+    return {
+        "revealed": True,
+        "refused": False,
+        "answer": verdict.get("anchor_solutions", []),
+        "answer_text": spoken["text"],
+        "verdict": verdict,
+        "lock": _lock(session, solved),
+        "why": "unlocked by " + reason,
+    }
+
+
+@router.post("/transfer")
+def transfer(body: TransferRequest) -> dict:
+    """Create a private verified item; return only its answer-free projection."""
+    session = _session_or_404(body.session_id)
+    verdict = verify_working(session["problem"], session["lines"])
+    code = verdict.get("code") or "SIGN_MOVE"
+    if code == "UNCLASSIFIED":
+        remembered = db.latest_event_code(session["id"])
+        code = remembered if remembered and remembered != "UNCLASSIFIED" else "SIGN_MOVE"
+
+    item = generate_transfer(code, body.lang)
+    transfer_id = "tx-" + uuid.uuid4().hex[:12]
+    db.create_transfer(
+        transfer_id=transfer_id,
+        session_id=session["id"],
+        student_id=session["student_id"],
+        code=item["code"],
+        problem=item["problem"],
+        answer=item["answer"],
+        lang=body.lang,
+        verified=bool(item["verified"]),
+    )
+    return {"question": public_question(item, transfer_id)}
+
+
+@router.post("/transfer/check")
+def transfer_check(body: TransferCheckRequest) -> dict:
+    """Verify one response, persist its receipt, then unlock feedback on success.
+
+    Incorrect and unverified responses deliberately do not include the answer,
+    so the student can correct the same item instead of copying revealed roots.
+    """
+    session = _session_or_404(body.session_id)
+    item = db.get_transfer(body.transfer_id)
+    if not item or item["session_id"] != session["id"] \
+            or item["student_id"] != session["student_id"]:
+        raise HTTPException(status_code=404, detail="unknown transfer for this session")
+
+    try:
+        result = check_response(item["problem"], item["answer"], body.response)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    receipt = db.record_transfer_attempt(
+        transfer_id=body.transfer_id,
+        response=result["lines"],
+        correct=result["correct"],
+        status=result["status"],
+        evidence=result["evidence"],
+    )
+    if result["status"] == "correct":
+        message = ("Correct. Your complete solution set is verified."
+                   if body.lang == "en" else "सही है। आपका पूरा हल सत्यापित है।")
+    elif result["status"] == "unverified":
+        message = ("I could not verify that response. Try an equation such as x = ... ."
+                   if body.lang == "en" else "यह उत्तर सत्यापित नहीं हो सका। x = ... के रूप में प्रयास कीजिए।")
+    else:
+        message = ("Not yet. Correct the response and try this transfer again."
+                   if body.lang == "en" else "अभी नहीं। उत्तर सुधारकर फिर प्रयास कीजिए।")
+
+    payload = {
+        "transfer_id": body.transfer_id,
+        "correct": result["correct"],
+        "verified": result["verified"],
+        "status": result["status"],
+        "evidence": result["evidence"],
+        "learning_receipt": receipt,
+        "memory": memory.recall(session["student_id"], body.lang),
+        "feedback": {"status": result["status"], "message": message},
+    }
+    if result["correct"]:
+        # Feedback is the only student-facing path that can read the stored roots.
+        payload["answer"] = item["answer"]
+        payload["answer_text"] = item.get("answer_text") or ", ".join(
+            f"x = {root}" for root in item["answer"]
+        )
+        payload["feedback"]["answer"] = payload["answer"]
+        payload["feedback"]["answer_text"] = payload["answer_text"]
+    return payload
+
+
+@router.get("/teacher/overview")
+def teacher_overview(klass: str = "10-B") -> dict:
+    return db.teacher_overview(klass)
+
+
+@router.post("/reset")
+def reset() -> dict:
+    from .seed import reset_demo
+    reset_demo()
+    return {"ok": True}
+
