@@ -1,8 +1,8 @@
-# Cognify
+# Thinkly
 
 **The tutor that proves where the line broke — and will not give the answer.**
 
-Buildathon 1.0 Finale · Problem Statement 4 · solo build · fresh code.
+
 
 Cognify takes a Class 10 student's working, finds the **first line that is not equivalent to the one before it**, proves the break by substitution, teaches the misconception with a generated visual, remembers the learner across sessions, and keeps the verified answer behind a server-side gate.
 
