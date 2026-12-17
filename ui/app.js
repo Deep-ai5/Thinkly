@@ -1,4 +1,4 @@
-/* Cognify student/teacher/labs/lessons surfaces. No framework, no build step.
+/* Thinkly student/teacher/labs/lessons surfaces. No framework, no build step.
  *
  * Contract with the server:
  *   The UI never decides correctness. It renders verdicts, lock state,
@@ -29,7 +29,7 @@ import { mountLessons } from "./lessons.js?v=5";
 import { mathHtml } from "./math.js?v=5";
 
 const API = "";
-const STATE_LS = "cognify_ui";
+const STATE_LS = "thinkly_ui";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -210,12 +210,12 @@ const TITLES = {
     lockPlaceholder: "Three changed submissions, or three hints followed by an explicit request.",
     policySummary: "Why won’t it just tell me?",
     policyBody: "Because copying a root is not evidence of understanding. The server counts meaningful changes to your working, not button taps or prompt wording.",
-    footerClaim: "Cognify for Buildathon PS-4",
-    footerProvenance: "Math & Physics by SymPy. Memory by Cognify. Explanations in English and Hindi.",
+    footerClaim: "Thinkly for Buildathon PS-4",
+    footerProvenance: "Math & Physics by SymPy. Memory by Thinkly. Explanations in English and Hindi.",
     footerVerify: "What is actually verified?",
     dialogTitle: "Proof before personality",
     dialogClose: "Close",
-    dialogLead: "Cognify separates four responsibilities so none can impersonate the other.",
+    dialogLead: "Thinkly separates four responsibilities so none can impersonate the other.",
     engineMath: "Math & Physics engine",
     engineMathDef: "Parses algebra, 2-variable linear systems, and SI physics equations and compares real solution sets with SymPy.",
     enginePolicy: "Tutor policy",
@@ -315,12 +315,12 @@ const TITLES = {
     lockPlaceholder: "तीन बदले हुए प्रयास, या तीनों संकेत देखकर साफ़ मांग।",
     policySummary: "यह सीधे उत्तर क्यों नहीं बताता?",
     policyBody: "क्योंकि उत्तर की नकल समझ का सबूत नहीं है। सर्वर आपके काम में हुए असली बदलाव गिनता है, बटन दबाना या शब्दों का जाल नहीं।",
-    footerClaim: "Buildathon PS-4 के लिए Cognify",
-    footerProvenance: "गणित और भौतिकी SymPy से। याददाश्त Cognify से। समझाइश अंग्रेज़ी और हिन्दी में।",
+    footerClaim: "Buildathon PS-4 के लिए Thinkly",
+    footerProvenance: "गणित और भौतिकी SymPy से। याददाश्त Thinkly से। समझाइश अंग्रेज़ी और हिन्दी में।",
     footerVerify: "आखिर क्या सत्यापित है?",
     dialogTitle: "व्यक्तित्व से पहले प्रमाण",
     dialogClose: "बंद करें",
-    dialogLead: "Cognify चार ज़िम्मेदारियाँ अलग रखता है, ताकि कोई दूसरे का रूप न धर सके।",
+    dialogLead: "Thinkly चार ज़िम्मेदारियाँ अलग रखता है, ताकि कोई दूसरे का रूप न धर सके।",
     engineMath: "गणित और भौतिकी इंजन",
     engineMathDef: "बीजगणित, दो-चर रैखिक निकाय और SI भौतिकी समीकरण पढ़ता है और SymPy से असली हल-समुच्चय की तुलना करता है।",
     enginePolicy: "ट्यूटर नीति",
@@ -338,7 +338,7 @@ const FONT_SCALES = [0.88, 1, 1.12, 1.24];
 
 const state = {
   lang: localStorage.getItem(STATE_LS + "_lang") || "en",
-  theme: localStorage.getItem(STATE_LS + "_theme") || "dark",
+  theme: localStorage.getItem(STATE_LS + "_theme") || "light",
   scaleIdx: Number(localStorage.getItem(STATE_LS + "_scale_idx") ?? 1),
   activeTab: "student",
   studentId: "s-demo",
@@ -436,7 +436,7 @@ function applyI18n() {
 /* --------------------------------------------------------------------- a11y */
 
 function applyTheme(theme) {
-  const valid = ["dark", "light", "hc"].includes(theme) ? theme : "dark";
+  const valid = ["dark", "light", "hc"].includes(theme) ? theme : "light";
   state.theme = valid;
   document.documentElement.dataset.theme = valid;
   localStorage.setItem(STATE_LS + "_theme", valid);
@@ -1125,7 +1125,7 @@ function renderChatTranscript() {
   }
   mount.innerHTML = state.chatMessages.map((m) => {
     const cls = m.role === "student" ? "student" : (m.kind === "jailbreak" || m.kind === "gate" ? m.kind : (m.kind === "revealed" ? "revealed" : "tutor"));
-    const who = m.role === "student" ? tx("You", "आप") : tx("Cognify", "Cognify");
+    const who = m.role === "student" ? tx("You", "आप") : tx("Thinkly", "Thinkly");
     const tag = m.kind && m.role !== "student" ? `<span>· ${escapeHtml(m.kind)}</span>` : "";
     return `
       <div class="chat-msg ${cls}">

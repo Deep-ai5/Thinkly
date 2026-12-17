@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-astryx-theme="neutral" data-theme="dark">
+<html lang="en" data-astryx-theme="neutral" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cognify | Find the first broken equation line</title>
+  <title>Thinkly | Show me your working. I'll find the line that broke.</title>
   <meta name="description" content="Class 9-12 & JEE mathematics and physics tutor that proves the first broken step, teaches with interactive GenUI & 2D/3D labs, remembers the learner, and checks transfer." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23b8ef65'/%3E%3C/svg%3E" />
   <!-- KaTeX math typesetting: vendored CSS, fonts and script, served locally. -->
@@ -13,10 +13,11 @@
   <link rel="stylesheet" href="./vendor/astryx/reset.css" />
   <link rel="stylesheet" href="./vendor/astryx/astryx.css" />
   <link rel="stylesheet" href="./vendor/astryx/theme.css" />
-  <!-- Cognify theme layer: brand overrides + aliases onto Astryx tokens. -->
-  <link rel="stylesheet" href="./tokens.css?v=5" />
-  <link rel="stylesheet" href="./base.css?v=5" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <!-- Thinkly theme layer: brand overrides + aliases onto Astryx tokens. -->
+  <link rel="stylesheet" href="./tokens.css?v=6" />
+  <link rel="stylesheet" href="./base.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./thinkly.css?v=2" />
 </head>
 <body>
   <a class="skip-link" href="#workspace" data-i18n="skipLink">Skip to workspace</a>
@@ -24,10 +25,10 @@
   <header class="app-header">
     <div class="header-inner">
       <button class="brand" id="brand-home" type="button" aria-label="Open student workspace">
-        <span class="brand-mark" aria-hidden="true">∴</span>
-        <span class="brand-copy">
-          <strong>Cognify</strong>
-          <span data-i18n="brandTagline">Find the first broken step</span>
+        <span class="brand-mark" aria-hidden="true">T</span>
+          <span class="brand-copy">
+            <strong>Thinkly</strong>
+            <span data-i18n="brandTagline">Socratic tutor · Class 9–12 · JEE</span>
         </span>
       </button>
 
@@ -62,8 +63,8 @@
             <button id="btn-font-inc" type="button" aria-label="Increase text size" title="Increase text size">A+</button>
           </div>
           <div class="theme-switch" role="group" aria-label="Color theme">
-            <button type="button" data-theme-opt="dark" class="active" aria-pressed="true" title="Dark theme">Dark</button>
-            <button type="button" data-theme-opt="light" aria-pressed="false" title="Light theme">Light</button>
+            <button type="button" data-theme-opt="light" class="active" aria-pressed="true" title="Light theme">Light</button>
+            <button type="button" data-theme-opt="dark" aria-pressed="false" title="Dark theme">Dark</button>
             <button type="button" data-theme-opt="hc" aria-pressed="false" title="High contrast theme" aria-label="High Contrast theme">HC</button>
           </div>
         </div>
@@ -351,8 +352,8 @@
   </main>
 
   <footer class="app-footer">
-    <span data-i18n="footerClaim">Cognify for Buildathon PS-4</span>
-    <span data-i18n="footerProvenance">Math &amp; Physics by SymPy. Memory by Cognify. Explanations in English and Hindi.</span>
+    <span data-i18n="footerClaim">Thinkly for Buildathon PS-4</span>
+    <span data-i18n="footerProvenance">Math &amp; Physics by SymPy. Memory by Thinkly. Explanations in English and Hindi.</span>
     <button id="btn-architecture" class="text-button" type="button" data-i18n="footerVerify">What is actually verified?</button>
   </footer>
 
@@ -361,7 +362,7 @@
       <h2 data-i18n="dialogTitle">Proof before personality</h2>
       <button id="btn-close-architecture" class="text-button" type="button" data-i18n="dialogClose">Close</button>
     </div>
-    <p data-i18n="dialogLead">Cognify separates four responsibilities so none can impersonate the other.</p>
+    <p data-i18n="dialogLead">Thinkly separates four responsibilities so none can impersonate the other.</p>
     <dl class="architecture-list">
       <div><dt data-i18n="engineMath">Math &amp; Physics engine</dt><dd data-i18n="engineMathDef">Parses algebra, 2-variable linear systems, and SI physics equations and compares real solution sets with SymPy.</dd></div>
       <div><dt data-i18n="enginePolicy">Tutor policy</dt><dd data-i18n="enginePolicyDef">Owns attempts, hint rungs, Socratic chat enforcement, and the only answer-reveal decision on the server.</dd></div>
@@ -373,6 +374,6 @@
 
   <div id="toasts" class="toasts" aria-live="polite" aria-atomic="true"></div>
   <script src="./vendor/katex/katex.min.js"></script>
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </body>
 </html>

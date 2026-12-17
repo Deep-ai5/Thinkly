@@ -1,0 +1,175 @@
+/* Thinkly skin — warm cream paper, navy ink, serif display, amber accents.
+ * Loaded after styles.css. It only overrides colour, type and radii, so every
+ * wired behaviour (proof sheet, lock, chat, voice, OCR, teacher, lessons, labs)
+ * stays exactly as it is. */
+
+:root,
+:root[data-theme="light"],
+:root[data-astryx-theme="neutral"][data-theme="light"] {
+  --color-canvas: #f8f3e9;
+  --color-paper: #fffdf8;
+  --color-paper-2: #fbf7ee;
+  --color-paper-3: #f4eddd;
+  --color-background-body: #f8f3e9;
+  --color-background-surface: #fffdf8;
+  --color-background-card: #fffdf8;
+  --color-background-popover: #fffdf8;
+  --color-background-muted: #f3ecdc;
+  --color-background-gray: #f1e9d8;
+  --color-ink: #1c2340;
+  --color-ink-2: #3d4560;
+  --color-ink-soft: #2a3350;
+  --color-text-primary: #1c2340;
+  --color-text-secondary: #4a5270;
+  --color-text-gray: #3d4560;
+  --color-muted: #4a5270;
+  --color-neutral: rgba(28, 35, 64, 0.05);
+  --color-rule: #e7dcc6;
+  --color-rule-2: #dccfb3;
+  --color-rule-strong: #c9b995;
+  --color-border: #e7dcc6;
+  --color-border-emphasized: #d5c6a6;
+  --color-border-control: #c9b995;
+  --color-accent: #1f2a52;
+  --color-accent-hi: #141c3b;
+  --color-accent-muted: rgba(31, 42, 82, 0.10);
+  --color-accent-soft: #f8e3a8;
+  --color-accent-ink: #1f2a52;
+  --color-accent-deep: #141c3b;
+  --color-accent-rule: rgba(31, 42, 82, 0.35);
+  --color-on-accent: #fffdf8;
+  --color-text-accent: #1f2a52;
+  --color-icon-accent: #1f2a52;
+  --color-background-yellow: #f8e3a8;
+  --color-border-yellow: #e3c676;
+  --color-text-yellow: #3b3212;
+  --shadow-panel: 0 1px 2px rgba(60, 45, 20, 0.05), 0 18px 36px -24px rgba(60, 45, 20, 0.35);
+  --shadow-raise: 0 2px 6px rgba(60, 45, 20, 0.08), 0 22px 44px -22px rgba(60, 45, 20, 0.4);
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+
+body {
+  background-color: #f8f3e9;
+  background-image: radial-gradient(rgba(28, 35, 64, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: #1c2340;
+}
+
+.app-header {
+  background: rgba(248, 243, 233, 0.92);
+  border-bottom: 1px solid rgba(231, 220, 198, 0.7);
+}
+
+.brand-mark {
+  position: relative;
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: #1f2a52;
+  color: #fffdf8;
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 700;
+}
+.brand-mark::after {
+  content: "";
+  position: absolute; right: 7px; bottom: 6px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #f5b942;
+}
+.brand strong {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 700; letter-spacing: -0.01em;
+}
+.brand-copy > span { color: #5b6480; }
+
+h1, h2, h3,
+.student-heading h1, .teacher-heading h1 {
+  font-family: var(--font-display);
+  color: #1c2340;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.student-heading h1, .teacher-heading h1 { line-height: 1.05; }
+.student-heading p, .teacher-heading p { color: #4a5270; }
+
+/* pill navigation */
+.view-tabs {
+  gap: 6px; padding: 4px;
+  background: #fffdf8;
+  border: 1px solid #e7dcc6;
+  border-radius: 999px;
+}
+.view-tab { border-radius: 999px; padding: 7px 16px; color: #3d4560; }
+.view-tab:hover { background: #f4eddd; }
+.view-tabs .view-tab.active {
+  background: #1f2a52 !important; color: #fffdf8 !important;
+  box-shadow: 0 6px 14px -8px rgba(31, 42, 82, 0.7);
+}
+
+.language-switch {
+  border-radius: 999px; padding: 3px;
+  background: #fffdf8; border: 1px solid #e7dcc6;
+}
+.language-switch button { border-radius: 999px; }
+.language-switch button.active { background: #1f2a52 !important; color: #fffdf8 !important; }
+
+/* cards */
+.intake-panel, .proof-sheet, .lesson-sheet, .transfer-sheet, .cluster-sheet, .example-sheet,
+.panel, .hint-block, .lock-block, .answer-block {
+  border: 1px solid #e7dcc6;
+  border-radius: 18px;
+  background: #fffdf8;
+  box-shadow: 0 1px 2px rgba(60, 45, 20, 0.05), 0 20px 40px -28px rgba(60, 45, 20, 0.35);
+}
+.sheet-heading h2 { font-family: var(--font-display); font-weight: 700; }
+
+/* inputs */
+input[type="text"], input[type="number"], textarea, select, .preset-select, .header-select {
+  background: #fbf7ee;
+  border: 1px solid #e2d6bd;
+  border-radius: 12px;
+  color: #1c2340;
+}
+input[type="text"]:focus, textarea:focus, select:focus {
+  border-color: #1f2a52;
+  box-shadow: 0 0 0 3px rgba(31, 42, 82, 0.12);
+}
+
+/* buttons */
+.button.primary {
+  background: #1f2a52;
+  color: #fffdf8;
+  border-radius: 12px;
+  box-shadow: 0 10px 20px -14px rgba(31, 42, 82, 0.9);
+}
+.button.primary:hover:not(:disabled) { background: #2b3968; }
+.button.secondary, .ghost, .icon-text-button, .icon-btn {
+  background: #fffdf8;
+  border: 1px solid #e2d6bd;
+  border-radius: 999px;
+  color: #1c2340;
+  box-shadow: none;
+}
+.button.secondary:hover:not(:disabled), .ghost:hover:not(:disabled) { background: #f8e3a8; border-color: #e3c676; }
+
+/* badges */
+.pill, .status-badge, .student-id {
+  border-radius: 999px;
+}
+.pill.neutral, .status-badge.neutral {
+  background: #f8e3a8; border-color: #e3c676; color: #3b3212;
+}
+
+/* focus ring matches navy */
+:focus-visible { outline-color: #1f2a52; }
+
+/* keep the dark / hc themes genuinely dark when the student picks them */
+:root[data-theme="dark"] body { background-color: #0e1214; background-image: none; color: var(--color-ink); }
+:root[data-theme="dark"] .app-header { background: color-mix(in srgb, var(--color-canvas) 90%, transparent); }
+:root[data-theme="dark"] .intake-panel,
+:root[data-theme="dark"] .proof-sheet,
+:root[data-theme="dark"] .lesson-sheet,
+:root[data-theme="dark"] .transfer-sheet,
+:root[data-theme="dark"] .cluster-sheet,
+:root[data-theme="dark"] .example-sheet { background: var(--color-paper); border-color: var(--color-rule); }
+:root[data-theme="dark"] h1, :root[data-theme="dark"] h2, :root[data-theme="dark"] h3 { color: var(--color-ink); }
